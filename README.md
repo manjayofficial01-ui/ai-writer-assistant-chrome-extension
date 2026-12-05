@@ -53,3 +53,10 @@ A refined violet-and-slate look, compact logo, horizontally scrollable nine-tool
 The tests are included, but **live Gemini/OpenAI calls and full unpacked-install flows were not verified** in the sandbox. Test key, model, selected-text rewriting and Apply to field on your sites after installation.
 
 See `COMPETITIVE_RESEARCH.md` for the five-product feature review, `CHANGELOG.md` for specific changes, and `TEST_RESULTS.md` for verification status.
+
+## Author & License
+
+- **Author / Developer:** Manjay Dongol
+- **Country:** Nepal
+- **Website:** https://github.com/manjayofficial01-ui/ai-writer-assistant-chrome-extension
+- **License:** [MIT License](LICENSE)

@@ -4,6 +4,8 @@
   "short_name": "Writer Studio",
   "version": "2.1.0",
   "minimum_chrome_version": "116",
+  "author": "Manjay Dongol",
+  "homepage_url": "https://github.com/manjayofficial01-ui/ai-writer-assistant-chrome-extension",
   "description": "Premium AI writing studio for the web: rewrite, translate, check grammar, summarize, expand, draft and apply edits with privacy-first controls.",
   "icons": {
     "16": "icons/indigo/icon16.png",
