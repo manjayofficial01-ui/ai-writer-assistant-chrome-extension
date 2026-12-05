@@ -2,6 +2,14 @@
 
 Premium interface and expanded writing tools for the **AI Writer Assistant** Manifest V3 extension. This distribution intentionally **does not include any icons**. It is an **upgrade overlay** to apply inside the extension folder you already have, preserving your own `icons/` assets.
 
+## Screenshots
+
+### In-Page Writing Panel & Apply to Field
+![AI Writer Studio In-Page Panel](docs/screenshots/panel-ui.png)
+
+### Settings & Provider Configuration
+![AI Writer Studio Options Page](docs/screenshots/options-ui.png)
+
 ## Upgrade the extension (IMPORTANT)
 
 1. Back up your original extension directory. You must retain its complete **`icons/`** directory. This upgrade expects the original theme assets at `icons/indigo/icon16.png`, `icon24.png`, `icon32.png`, `icon48.png`, `icon128.png` and equivalent icon sets for other themes.
