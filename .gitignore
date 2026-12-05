@@ -1,7 +1,8 @@
-# Local-only secrets — never publish
+# Never commit locally configured credentials.
 config.local.js
-
-# OS junk
-.DS_Store
-Thumbs.db
-desktop.ini
+.env
+.env.*
+*.key
+*.pem
+__pycache__/
+.pytest_cache/

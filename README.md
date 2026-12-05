@@ -1,109 +1,55 @@
-# AI Writer Assistant — Chrome Extension
+# Writer Studio 2.0 — Chrome Extension
 
-A Google-Translate-style **floating bubble** that brings the AI Writer Assistant to every page you visit. Companion extension to the AI Writer Assistant Gemini web app.
+Premium interface and expanded writing tools for the **AI Writer Assistant** Manifest V3 extension. This distribution intentionally **does not include any icons**. It is an **upgrade overlay** to apply inside the extension folder you already have, preserving your own `icons/` assets.
 
-Select any text on a page, tap the bubble, and it **translates automatically**. The panel also fixes grammar, rewords in 9 tones, defines words, and scores your writing — powered by **Google Gemini or any OpenAI-compatible provider**, with **auto model fetching** and **smart page context**.
+## Upgrade the extension (IMPORTANT)
 
-## Features
+1. Back up your original extension directory. You must retain its complete **`icons/`** directory. This upgrade expects the original theme assets at `icons/indigo/icon16.png`, `icon24.png`, `icon32.png`, `icon48.png`, `icon128.png` and equivalent icon sets for other themes.
+2. Extract this ZIP **into the existing extension directory**, replacing `background.js`, `content.js`, `manifest.json`, `options.js`, and `options.html`. Put the included README and reports alongside them. Do **not** remove your `icons/` folder.
+3. **Delete any existing `config.local.js`** from your extension directory. A previously supplied version exposed an API key; revoke that key at your provider and generate a new one. The new extension never reads bundled keys.
+4. Go to `chrome://extensions`, turn on Developer mode if needed, and **Reload** the extension. Alternatively, use **Load unpacked** and select the merged extension directory (not an archive).
+5. Open **Options**, select Gemini or an OpenAI-compatible endpoint, provide a **new API key** and click **Save settings**. Use **Test key** and **Fetch models**, then visit an ordinary website and click the writing bubble.
 
-| Tab | What it does |
-|---|---|
-| **Translate** | 3 nuanced translations (Standard / Formal / Casual) with auto language detection, language swap, and text-to-speech |
-| **Fix** | Grammar & spelling correction + up to 2 stylistic alternatives, each with explanations |
-| **Reword** | 3 rephrased variations in a chosen tone (Professional, Creative, Diplomatic, Concise, Casual, Friendly, Humorous, Sarcasm, Ancient) |
-| **Define** | Dictionary lookup: definition, clickable synonyms, usage example |
-| **Coach** | Clarity score (1–100 ring), detected tone, strengths, and suggestions |
+### Tools
 
-### The bubble
+| Tool | What it does |
+|:--|:--|
+| Translate | Nuanced translations and language controls |
+| Fix | Correct grammar and explain changes |
+| Reword | Rewrite in 11 tone options |
+| Define | Contextual definitions and synonyms |
+| Coach | Clarity score, strengths, and suggestions |
+| Shorten | Concise drafts without losing essential details |
+| Expand | Develop ideas without inventing supporting facts |
+| Summary | Quick takeaways and structured summaries |
+| Draft | Create an email, reply, social post, LinkedIn post, outline, or meeting note |
 
-- **Click** — toggles the panel (auto-fills with your page selection and translates)
-- **Drag** — move it; position is saved per browser and survives reloads
-- **Resize** — set the bubble diameter (36–64 px) in **Options → Bubble & context**
-- **Right-click** — hide it (with an *Undo* toast, or re-enable in Options)
-- **Toolbar icon** — toggles the panel on/off on the current tab
-- **Esc** closes the panel · **Ctrl+Enter** runs the current action
+Use **Apply to field** on suggestion cards to replace text you previously selected in an ordinary textarea, supported input, or contenteditable field. Apply verifies the original selection or original field value before changing anything. Some rich-text/JavaScript editors may not accept direct replacement; use **Copy** instead.
 
-Everything renders inside a **Shadow DOM**, so host-page CSS can never break the UI, and the bubble never runs in iframes.
+## Product design
 
-## Icon & bubble color themes
+A refined violet-and-slate look, compact logo, horizontally scrollable nine-tool tab bar, adaptable panel, dark mode, keyboard-focus treatment, reduced-motion support, inline text stats, responsive settings, action feedback and stronger empty/loading states. Your icon files are not replaced. You can still select among existing icon themes in Settings.
 
-The brand system is a **premium black, white and cream** palette: warm paper surfaces, near-black ink and a glossy floating sphere. The mark is drawn as a floating bubble — glossy gradient sphere with a sheen, a cream "spark", and a small satellite bubble. Seven themes ship in `icons/<theme>/`, switchable in **Options → Icon & bubble color**:
+## Model and provider behavior
 
-**Black (default) · White · Indigo · Sky · Emerald · Rose · Amber**
+- Default Gemini model: `gemini-3.8-flash` (official Gemini API stable model as checked 2026-10-24). You can override it in Options and fetch provider models. If the named model is not offered on your account, choose an available model in the dropdown.
+- OpenAI-compatible providers: configure an HTTPS base URL (or HTTP **localhost** for Ollama/LM Studio), API key, and model. These integrations are *protocol-level compatibility*, not subscriptions or accounts supplied by this extension.
+- Gemini key tests and requests use the API-key header, not a query parameter. Requests are capped at 45 seconds with user-friendly failures.
 
-Picking a theme recolors three things at once: the toolbar icon (`chrome.action.setIcon`), the in-page floating bubble, and the panel logo. The white theme gets a warm gray edge so it stays visible on light toolbars; the black theme uses a warm charcoal gradient with a cream spark and satellite. Icons are generated by `tools/gen-icons.cjs` (zero dependencies, 3×3 supersampled spark rasterizer) — edit the `THEMES` table there to add your own colors, run `node tools/gen-icons.cjs`, and the new theme appears in Options automatically (add it to `ICON_THEMES` in `options.js`, `background.js` and `BUBBLE_THEMES` in `content.js`).
+## Privacy and security
 
-## AI providers
+- Keys are saved in **`chrome.storage.local`** (device-local, not sync). Existing keys are migrated out of sync storage on load. Device-local storage is **not equivalent to encryption**: only use provider keys that are appropriate to put in a local browser extension.
+- Context (page title, site and nearby selected text) is **off by default** for new installs. It can be enabled in Options or the panel. The selected text / draft brief is sent to the configured AI provider **when you trigger an action** (the bubble can auto-translate a selection when opened).
+- The extension has no analytics or injected third-party scripts. Its broad host permissions support the all-sites bubble and custom AI endpoints; the user should review these permissions before installing.
+- User text and page context are treated as untrusted data by the prompts. This is a mitigation, **not a guarantee** against model instruction attacks.
+- For your exposed credential, **revoke/rotate it** and delete `config.local.js` wherever it is stored. This ZIP excludes the key.
 
-Choose the provider in **Options → AI Provider**:
+## Tests
 
-### Google Gemini (default)
-Same models and prompts as the web app (`gemini-3-flash-preview` for everything, Pro-tier for the Coach tab, automatic fallback to `gemini-*-latest` aliases if preview names are retired).
+- `node --check background.js && node --check content.js && node --check options.js`
+- `node tests/service_worker_test.cjs` (mock AI responses, action routing, migration, length and URL checks)
+- `python tests/ui_smoke_test.py` (optional: requires Python Playwright and Chromium; set `CHROMIUM_PATH` to the binary where needed). This uses mocked extension APIs to test the injected panel, not a real paid provider.
 
-### OpenAI-compatible
-Any endpoint that speaks `POST /v1/chat/completions`:
+The tests are included, but **live Gemini/OpenAI calls and full unpacked-install flows were not verified** in the sandbox. Test key, model, selected-text rewriting and Apply to field on your sites after installation.
 
-| Provider | Base URL |
-|---|---|
-| OpenAI | `https://api.openai.com/v1` |
-| OpenRouter | `https://openrouter.ai/api/v1` |
-| Groq | `https://api.groq.com/openai/v1` |
-| Together | `https://api.together.xyz/v1` |
-| Ollama (local) | `http://localhost:11434/v1` |
-| LM Studio (local) | `http://localhost:1234/v1` |
-
-One-click presets fill the base URL. The extension requests JSON mode (`response_format: json_object`) when the provider supports it and transparently retries without it when it doesn't; the required JSON shape is always described in the system prompt, and responses are parsed leniently.
-
-### Auto model fetching
-Model dropdowns are **fetched live from the provider** — `GET /v1/models` for OpenAI-compatible endpoints and Gemini's `ListModels` API (filtered to text-generation models). Fetch happens automatically when the Options page opens with credentials present, or via the **Fetch models** button. Separate models can be picked for the Coach tab (deeper analysis) vs. everything else.
-
-## Smart context
-
-When enabled (Options, or the document icon in the panel header), each request includes a compact context block:
-
-- page title and site domain
-- the page's declared language (`<html lang>`)
-- the text **surrounding your selection** (its containing paragraph, ±220 chars)
-
-The prompt tells the model to use it *only* to disambiguate meaning, tone, idioms and audience — never to translate it. Example: *"I need to go to the bank"* selected on a river-rafting article translates to the riverbank reading (किनार), not the financial one.
-
-Additional smart touches:
-
-- **Detected source language** shown above translations when using Auto-detect
-- **No-op translation guard** — selecting Japanese text with Japanese target auto-flips the target to English (unambiguous scripts only)
-- Context is capped (title 120 chars, surrounding 500) and can be toggled off per-panel with one click
-
-## Install (unpacked)
-
-1. Open `chrome://extensions`
-2. Enable **Developer mode** (top-right)
-3. Click **Load unpacked** and select this repository folder
-4. Open the extension's **Options**:
-   - **Gemini**: paste your key from [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), then **Test key**
-   - **OpenAI-compatible**: pick a base-URL preset, paste the key, **Fetch models**, pick a model
-5. Set your default language pair (defaults: Auto-detect → Nepali, matching the web app)
-
-> Keys are stored only in `chrome.storage.sync` in your browser and sent only to the endpoints you configure. No key is bundled with this repo — optionally, developers can create a local `config.local.js` (git-ignored) containing `self.AIWA_DEFAULT_KEY = 'AIza…';` to have a default key without committing it.
-
-## Architecture
-
-```
-ai-writer-assistant-chrome-extension/
-├── manifest.json     MV3: storage permission; broad host permissions for custom API endpoints
-├── background.js     Service worker — provider router (Gemini REST + OpenAI chat completions),
-│                     model fetching, smart-context prompt building, message routing
-├── content.js        Bubble + panel UI (Shadow DOM), selection & context capture, TTS, drag
-├── options.html/js   Provider settings, model fetching, key testing, languages, toggles
-├── icons/            Generated brand icons (7 themes)
-└── tools/gen-icons.cjs  Dependency-free PNG icon generator (node tools/gen-icons.cjs)
-```
-
-**Message flow:** `content.js` → `chrome.runtime.sendMessage({type:'GEMINI_TASK', payload})` (payload includes text + optional `pageContext`) → `background.js` routes to the configured provider, injecting the JSON schema (Gemini) or a shape description (OpenAI-compatible) → response rendered as cards.
-
-The prompts and JSON schemas are ported 1:1 from the web app's `services/geminiService.ts`, so both produce the same style of results regardless of provider.
-
-## Notes & limits
-
-- Works on `http://` and `https://` pages; Chrome system pages (`chrome://`, Web Store) can't host content scripts — the toolbar icon opens Options there instead.
-- Selections are capped at 8,000 characters to keep prompts fast.
-- `host_permissions` covers `http://*/*` and `https://*/*` so you can point the extension at any API host, including `localhost`. No analytics, no remote code, no build step.
+See `COMPETITIVE_RESEARCH.md` for the five-product feature review, `CHANGELOG.md` for specific changes, and `TEST_RESULTS.md` for verification status.

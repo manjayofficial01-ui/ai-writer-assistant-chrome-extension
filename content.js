@@ -8,33 +8,40 @@
 (() => {
   'use strict';
 
-  if (window !== window.top) return; // top frame only
   if (window.__AIWA_BUBBLE__) return;
   window.__AIWA_BUBBLE__ = true;
+  const IS_SUBFRAME = window !== window.top;
 
   // ------------------------------------------------------------------ config
 
-  const LANGS = ['English', 'Nepali', 'Hindi', 'Spanish', 'French', 'German', 'Chinese', 'Japanese'];
+  const LANGS = ['English', 'Nepali', 'Nepal Bhasa (Newari)', 'Hindi', 'Spanish', 'French', 'German', 'Chinese', 'Japanese'];
+  // Nepal Bhasa uses ISO 639-3 'new'; most systems ship no dedicated TTS voice,
+  // so speech falls back to the engine default (Devanagari-aware if configured).
   const BCP47 = {
-    English: 'en-US', Nepali: 'ne-NP', Hindi: 'hi-IN', Spanish: 'es-ES',
+    English: 'en-US', Nepali: 'ne-NP', 'Nepal Bhasa (Newari)': 'new-NP', Hindi: 'hi-IN', Spanish: 'es-ES',
     French: 'fr-FR', German: 'de-DE', Chinese: 'zh-CN', Japanese: 'ja-JP'
   };
-  const TONES = ['Professional', 'Creative', 'Diplomatic', 'Concise', 'Casual', 'Friendly', 'Humorous', 'Sarcasm', 'Ancient'];
+  const TONES = ['Professional', 'Clear', 'Confident', 'Empathetic', 'Creative', 'Diplomatic', 'Concise', 'Casual', 'Friendly', 'Humorous', 'Persuasive'];
 
   const TABS = [
     { id: 'translate', label: 'Translate', btn: 'Translate' },
     { id: 'grammar', label: 'Fix', btn: 'Fix Grammar' },
     { id: 'reword', label: 'Reword', btn: 'Reword' },
     { id: 'define', label: 'Define', btn: 'Define' },
-    { id: 'coach', label: 'Coach', btn: 'Analyze' }
+    { id: 'coach', label: 'Coach', btn: 'Analyze writing' },
+    { id: 'shorten', label: 'Shorten', btn: 'Make it shorter' },
+    { id: 'expand', label: 'Expand', btn: 'Expand thoughtfully' },
+    { id: 'summarize', label: 'Summary', btn: 'Summarize text' },
+    { id: 'compose', label: 'Draft', btn: 'Create draft' }
   ];
 
   const Z = '2147483647';
   const BUBBLE_DEFAULT = 48;
   const BUBBLE_MIN = 36;
   const BUBBLE_MAX = 64;
-  const MAX_SEL = 8000;
-  const HOST_ID = 'aiwa-bubble-host';
+  const MAX_SEL = 12000;
+  const HOST_ID = 'aiwa-' + Math.random().toString(36).slice(2, 10);
+  const SENSITIVE_HOST_RE = /(^|\.)(mail\.google\.com|outlook\.(live|office|office365)\.com|paypal\.com|chase\.com|wellsfargo\.com|bankofamerica\.com|1password\.com|bitwarden\.com|lastpass\.com|accounts\.google\.com)$|\.gov$|\bbank\b/i;
 
   // In-page bubble + panel-logo colors per icon theme (matches tools/gen-icons.cjs)
   const BUBBLE_THEMES = {
@@ -51,9 +58,17 @@
 
   let settings = {
     sourceLang: 'Auto-detect', targetLang: 'Nepali', showBubble: true,
-    smartContext: true, provider: 'gemini', openaiBaseUrl: 'https://api.openai.com/v1',
-    iconTheme: 'black', bubbleSize: BUBBLE_DEFAULT
+    smartContext: false, provider: 'gemini', openaiBaseUrl: 'https://api.openai.com/v1',
+    iconTheme: 'indigo', bubbleSize: BUBBLE_DEFAULT, disabledSites: []
   };
+  const CURRENT_HOST = (location.hostname || '').toLowerCase();
+  const IS_SENSITIVE_SITE = SENSITIVE_HOST_RE.test(CURRENT_HOST);
+  function isSitePaused() {
+    return Array.isArray(settings.disabledSites) && settings.disabledSites.includes(CURRENT_HOST);
+  }
+  let selBar = null;
+  let streamPreview = {};
+  let usageInfo = null;
   let host = null, root = null, bubble = null, panel = null, input = null;
   let controlsEl = null, resultsEl = null, tabsEl = null, primaryBtn = null, ctxBtn = null;
   let toastEl = null, toastTimer = null;
@@ -68,6 +83,9 @@
   let curSource = 'Auto-detect';
   let curTarget = 'Nepali';
   let curTone = 'Professional';
+  let curFormat = 'Email';
+  let editableSnapshot = null;
+  const requestVersions = Object.create(null);
 
   const results = {}; // per-task: { data } | { error }
   const busy = {};    // per-task: boolean
@@ -451,7 +469,96 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
-  `;
+  
+    /* Studio v2 premium panel: crisp typography, violet signal, generous spacing */
+    :host { --ink:#1B2540; --ink-2:#526079; --ink-3:#7888A0;
+      --line:#E5E9F3; --line-2:#D6DDED; --surface:#FFFFFF;
+      --surface-2:#F7F8FC; --surface-3:#EFF2F9;
+      --accent:#5449D8; --accent-2:#7267E9; --accent-soft:#F0EFFF;
+      --accent-ink:#4539B4; --focus:#5E52E8; --cream:#FFF;
+      --ring:0 0 0 3px rgba(90,80,220,.15);
+      --shadow-panel:0 28px 80px -24px rgba(14,21,53,.32),0 0 0 1px rgba(60,69,121,.10);
+    }
+    .bubble { box-shadow:0 15px 35px -10px rgba(71,60,195,.38); }
+    .panel { width:440px; max-height:min(760px,calc(100vh - 20px));
+      border-radius:22px; border:1px solid rgba(226,230,241,.7);
+      background:var(--surface); }
+    .head { padding:18px 17px 15px 18px; }
+    .logo { width:37px;height:37px;border-radius:12px; }
+    .title { font-size:14.5px;letter-spacing:-.025em; font-weight:750; }
+    .title small { font-size:10.5px; margin-top:4px; }
+    .hbtn { width:32px;height:32px;border-radius:10px; }
+    .ctxbtn.on { background:#ECEAFF!important;color:#4C40CF!important; }
+    .tabs { display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
+      margin:0 14px;padding:5px;background:#F5F6FC;border:1px solid #E8EAF6;
+      scrollbar-width:thin;scrollbar-color:#C8C9DF transparent;
+      scroll-snap-type:x proximity; }
+    .tab { flex:0 0 auto;white-space:nowrap;padding:9px 12px;border-radius:9px;
+      font-size:11.5px;font-weight:650;scroll-snap-align:start; }
+    .tab.on { box-shadow:0 3px 10px -5px rgba(40,38,110,.2); color:#4E43C9; }
+    .body { padding-top:14px; }
+    .input { margin:0 15px;min-height:96px;max-height:190px;padding:14px 15px;
+      background:#FBFCFF;border-radius:13px;line-height:1.6;font-size:13px; }
+    .entry-meta { display:flex;justify-content:space-between;align-items:center;
+      margin:9px 18px 0;min-height:15px;color:#8893AB;font-size:10.5px;font-weight:550; }
+    .meta-hint { color:#6960CB; }
+    .controls { padding:10px 15px 0; }
+    .sel { padding:9px 28px 9px 11px;font-size:11.5px;border-radius:10px; }
+    .go { margin:12px 15px 2px;border-radius:12px;min-height:43px;
+      background:linear-gradient(130deg,#6458E9 0%,#4436C0 100%);
+      font-size:12.5px;box-shadow:0 12px 22px -14px rgba(69,54,177,.74); }
+    .go:hover:not(:disabled) { filter:brightness(1.07); }
+    .results { padding:14px 15px 17px; }
+    .card { border-radius:14px;border-color:#E6EAF3;padding:14px 15px;
+      box-shadow:0 8px 24px -20px rgba(30,44,85,.35); }
+    .card p.txt { font-size:13px;line-height:1.7; }
+    .chip { color:#5043C2;background:#F0EEFF;border-radius:7px;font-size:9px; }
+    .empty { padding:22px 12px; }
+    .empty-ico { color:#6458E9;background:#F0EEFF;border:1px solid #E3DFFF; }
+    .empty b { color:#34405A;font-size:13px; }
+    .empty p { max-width:320px;font-size:12px; }
+    .replace-btn { border:1px solid #D9D4FF;border-radius:8px;
+      background:#F0EEFF;color:#4538C1;font:600 10.5px var(--font);
+      padding:5px 9px;cursor:pointer;margin-right:auto; }
+    .replace-btn:hover { background:#E5E1FF; }
+    .acts { justify-content:flex-end;align-items:center;gap:5px;margin-top:12px; }
+    .workspace-footer { padding:9px 18px 12px;border-top:1px solid var(--line);
+      display:flex;justify-content:space-between;color:var(--ink-3);
+      font-size:10px;background:#FCFCFF; }
+    .privacy-dot { width:6px;height:6px;display:inline-block;background:#38A88A;
+      border-radius:100%;margin-right:5px; }
+    :is(button,select,textarea):focus-visible { outline:2px solid #8177F6;outline-offset:2px; }
+    .selbar{position:fixed;z-index:${Z};display:none;align-items:center;gap:3px;padding:4px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--line,#e2e8f0);box-shadow:0 8px 24px rgba(15,23,42,.18);font-family:var(--font,system-ui,sans-serif)}
+    .selbar.show{display:flex}
+    .selchip{border:none;background:transparent;color:var(--ink-2,#334155);font:600 11px/1 var(--font,system-ui,sans-serif);padding:5px 8px;border-radius:999px;cursor:pointer;transition:background .12s,color .12s}
+    .selchip:hover{background:#F0EEFF;color:#4F46E5}
+    .selchip:focus-visible{outline:2px solid #8177F6;outline-offset:1px}
+    .hbtn.is-paused{color:#D97706;background:#FEF3C7}
+    .stream-pre{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--surface-2,#F8FAFC);border:1px solid var(--line,#E2E8F0);font:400 11.5px/1.45 ui-monospace,SFMono-Regular,monospace;color:var(--ink-3,#64748B);max-height:84px;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+    @media (prefers-color-scheme:dark) {
+      :host { --ink:#EDF2FF;--ink-2:#B3BED4;--ink-3:#8B9AB8;
+        --line:#2B3551;--line-2:#3A4564;--surface:#151B2D;
+        --surface-2:#202841;--surface-3:#2A3350;
+        --accent-soft:#29294E;--accent-ink:#C1BBFF;--focus:#A79AFF;
+        --ring:0 0 0 3px rgba(170,155,255,.2);--cream:#FFF;
+      }
+      .panel { border-color:#303A56; }
+      .tabs { background:#202740;border-color:#2B3552; }
+      .tab.on { color:#C9C3FF;background:#343456; }
+      .input { background:#1C243A; }
+      .card { border-color:#303B57; }
+      .chip,.replace-btn,.ctxbtn.on { background:#302D54!important;color:#D0CAFF!important; }
+      .replace-btn { border-color:#4C457C; }
+      .empty-ico { background:#302D54;border-color:#494274;color:#CAC3FF; }
+      .empty b { color:#E2E8F7; }
+      .workspace-footer { background:#171E31; }
+      .meta-hint { color:#BDB5FF; }
+    }
+    @media (max-width:460px) { .panel { width:min(440px,calc(100vw - 12px));border-radius:17px; } }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms!important;transition-duration:.01ms!important; }
+    }
+`;
 
 
   const ICON_LOGO = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c.3 0 .57.2.65.49l1.5 5.06a2 2 0 0 0 1.35 1.35l5.06 1.5a.68.68 0 0 1 0 1.3l-5.06 1.5a2 2 0 0 0-1.35 1.35l-1.5 5.06a.68.68 0 0 1-1.3 0l-1.5-5.06a2 2 0 0 0-1.35-1.35l-5.06-1.5a.68.68 0 0 1 0-1.3l5.06-1.5a2 2 0 0 0 1.35-1.35l1.5-5.06a.68.68 0 0 1 .65-.49Z"/><path d="M18.5 16.2c.14 0 .27.09.31.23l.5 1.7c.07.25.27.45.52.52l1.7.5a.32.32 0 0 1 0 .62l-1.7.5a.8.8 0 0 0-.52.52l-.5 1.7a.32.32 0 0 1-.62 0l-.5-1.7a.8.8 0 0 0-.52-.52l-1.7-.5a.32.32 0 0 1 0-.62l1.7-.5a.8.8 0 0 0 .52-.52l.5-1.7a.32.32 0 0 1 .31-.23Z" opacity=".85"/></svg>`;
@@ -464,20 +571,22 @@
   const ICON_SWAP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>`;
   const ICON_SPARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>`;
   const ICON_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+  const ICON_SHIELD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
 
   // ------------------------------------------------------------------- boot
 
   chrome.storage.sync.get({
     sourceLang: 'Auto-detect', targetLang: 'Nepali', showBubble: true,
-    smartContext: true, provider: 'gemini', openaiBaseUrl: 'https://api.openai.com/v1',
-    iconTheme: 'black', bubbleSize: BUBBLE_DEFAULT
+    smartContext: false, provider: 'gemini', openaiBaseUrl: 'https://api.openai.com/v1',
+    iconTheme: 'indigo', bubbleSize: BUBBLE_DEFAULT, disabledSites: []
   }, (s) => {
     Object.assign(settings, s);
     curSource = settings.sourceLang;
     curTarget = settings.targetLang;
     updateCtxBtn();
     updateProviderLabel();
-    if (settings.showBubble) mount();
+    const frameOk = !IS_SUBFRAME || (window.innerWidth >= 240 && window.innerHeight >= 140);
+    if (settings.showBubble && !isSitePaused() && frameOk) mount();
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -489,11 +598,17 @@
       if (changes.openaiBaseUrl) { settings.openaiBaseUrl = changes.openaiBaseUrl.newValue; updateProviderLabel(); }
       if (changes.iconTheme) { settings.iconTheme = changes.iconTheme.newValue; applyBubbleTheme(); }
       if (changes.bubbleSize) { settings.bubbleSize = changes.bubbleSize.newValue; applyBubbleSize(settings.bubbleSize); }
+      if (changes.disabledSites) {
+        settings.disabledSites = changes.disabledSites.newValue || [];
+        updateSiteBtn();
+        if (isSitePaused()) { hideSelBar(); unmountBubble(); }
+        else if (settings.showBubble) mount();
+      }
       if (changes.showBubble) {
         settings.showBubble = changes.showBubble.newValue;
-        if (settings.showBubble) mount(); else unmountBubble();
+        if (settings.showBubble && !isSitePaused()) mount(); else unmountBubble();
       }
-      syncSelects();
+      if (changes.sourceLang || changes.targetLang) syncSelects();
     } else if (area === 'local' && changes.bubblePos && host) {
       applyPos(changes.bubblePos.newValue);
     }
@@ -508,7 +623,7 @@
     }
     host = document.createElement('div');
     host.id = HOST_ID;
-    root = host.attachShadow({ mode: 'open' });
+    root = host.attachShadow({ mode: 'closed' });
 
     const style = document.createElement('style');
     style.textContent = CSS;
@@ -530,7 +645,40 @@
     toastEl.setAttribute('aria-live', 'polite');
     root.appendChild(toastEl);
 
+    selBar = document.createElement('div');
+    selBar.className = 'selbar';
+    selBar.setAttribute('role', 'toolbar');
+    selBar.setAttribute('aria-label', 'Quick writing actions');
+    selBar.innerHTML = [
+      { id: 'grammar', label: 'Fix' },
+      { id: 'reword', label: 'Reword' },
+      { id: 'translate', label: 'Translate' },
+      { id: 'define', label: 'Define' }
+    ].map((c) => `<button class="selchip" type="button" data-qtask="${c.id}">${c.label}</button>`).join('');
+    selBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qtask]');
+      if (!btn) return;
+      const qtask = btn.dataset.qtask;
+      hideSelBar();
+      openPanel({ autoTranslate: false });
+      setTab(qtask);
+      if (input.value.trim()) runTask(qtask);
+    });
+    root.appendChild(selBar);
+
     document.documentElement.appendChild(host);
+    if (!window.__AIWA_MO__ && typeof MutationObserver === 'function') {
+      let moTimer = null;
+      window.__AIWA_MO__ = new MutationObserver(() => {
+        if (host && !host.isConnected && !moTimer && !isSitePaused()) {
+          moTimer = setTimeout(() => {
+            moTimer = null;
+            if (host && !host.isConnected && document.documentElement) document.documentElement.appendChild(host);
+          }, 1000);
+        }
+      });
+      window.__AIWA_MO__.observe(document.documentElement, { childList: true });
+    }
     wireBubble();
     applyBubbleTheme();
     applyBubbleSize(settings.bubbleSize);
@@ -663,24 +811,30 @@
 
     panel = document.createElement('div');
     panel.className = 'panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'AI Writer Studio');
     panel.innerHTML = `
       <div class="head">
         <div class="brand">
           <div class="logo">${ICON_LOGO}</div>
-          <div class="title">AI Writer<small id="aiwa-provider">Gemini</small></div>
+          <div class="title">Writer Studio <small id="aiwa-provider">Gemini</small></div>
         </div>
         <div class="head-actions">
-          <button class="hbtn ctxbtn on" title="Smart context: include page title, site and nearby text for better results">${ICON_CONTEXT}</button>
+          <button class="hbtn sitebtn" aria-label="Pause on this site" aria-pressed="false" title="Per-site privacy & pause control">${ICON_SHIELD}</button>
+          <button class="hbtn ctxbtn" aria-label="Toggle smart page context" aria-pressed="false" title="Smart context: optional page information">${ICON_CONTEXT}</button>
           <button class="hbtn gear" title="Settings" aria-label="Settings">${ICON_GEAR}</button>
           <button class="hbtn close" title="Close (Esc)" aria-label="Close">${ICON_X}</button>
         </div>
       </div>
-      <div class="tabs" role="tablist">${TABS.map((t) => `<button class="tab" role="tab" aria-selected="false" data-tab="${t.id}">${t.label}</button>`).join('')}</div>
+      <div class="tabs" role="tablist">${TABS.map((t, idx) => `<button class="tab" role="tab" aria-selected="false" tabindex="${idx === 0 ? '0' : '-1'}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>
       <div class="body">
-        <textarea class="input" aria-label="Text to process" placeholder="Select text on the page or paste it here…" spellcheck="false" rows="3"></textarea>
+        <textarea class="input" aria-label="Text to process" placeholder="Select text, paste writing, or describe what you want to draft…" spellcheck="false" rows="3"></textarea>
+        <div class="entry-meta"><span class="meta-hint">Select or paste text to get started</span><span class="text-stats">0 words · 0 characters</span></div>
         <div class="controls"></div>
         <button class="go"><span class="go-label">Translate</span><kbd class="go-kbd"></kbd></button>
         <div class="results" id="aiwa-results" role="tabpanel" aria-live="polite"></div>
+        <div class="workspace-footer"><span><i class="privacy-dot"></i><span id="aiwa-privacy-note">Sent to configured AI only when you run a task</span></span><span id="aiwa-usage-note">Copy or apply your preferred result</span></div>
       </div>
     `;
     root.appendChild(panel);
@@ -696,7 +850,11 @@
       /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘ ↵' : 'Ctrl ↵';
     panel.querySelector('.close').addEventListener('click', closePanel);
     panel.querySelector('.gear').addEventListener('click', openOptions);
+    panel.querySelector('.sitebtn').addEventListener('click', toggleSitePause);
     ctxBtn.addEventListener('click', () => {
+      if (IS_SENSITIVE_SITE && !settings.smartContext) {
+        showToast('Sensitive site detected — page context is kept off by default.');
+      }
       settings.smartContext = !settings.smartContext;
       chrome.storage.sync.set({ smartContext: settings.smartContext }); // storage change updates UI
     });
@@ -704,15 +862,46 @@
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runTask(activeTab); }
     });
-    input.addEventListener('input', autoGrow);
+    input.addEventListener('input', () => {
+      autoGrow(); updateStats();
+      for (const task of TABS) {
+        requestVersions[task.id] = (requestVersions[task.id] || 0) + 1;
+        busy[task.id] = false;
+        delete results[task.id];
+      }
+      renderResults();
+    });
 
-    tabsEl.forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+    tabsEl.forEach((btn, idx) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = e.key === 'ArrowRight' ? (idx + 1) % tabsEl.length : (idx - 1 + tabsEl.length) % tabsEl.length;
+          tabsEl[next].focus();
+          setTab(tabsEl[next].dataset.tab);
+        }
+      });
+    });
+    updateSiteBtn();
     resultsEl.addEventListener('click', onResultsClick);
 
     updateCtxBtn();
     updateProviderLabel();
     applyBubbleTheme();
     setTab(activeTab);
+    updateStats();
+  }
+
+  function updateStats() {
+    if (!panel || !input) return;
+    const v = input.value || '';
+    const words = v.trim() ? v.trim().split(/\s+/u).length : 0;
+    const s = panel.querySelector('.text-stats');
+    if (s) s.textContent = `${words} words · ${v.length} characters`;
+    const hint = panel.querySelector('.meta-hint');
+    if (hint) hint.textContent = activeTab === 'compose' ? 'Describe the message you want to write' :
+      editableSnapshot ? 'Editable selection captured · Apply to field available' : 'Select or paste text to get started';
   }
 
   function autoGrow() {
@@ -721,16 +910,64 @@
     input.style.height = Math.min(160, Math.max(70, input.scrollHeight)) + 'px';
   }
 
+  function updateSiteBtn() {
+    if (!panel) return;
+    const sb = panel.querySelector('.sitebtn');
+    if (!sb) return;
+    const paused = isSitePaused();
+    sb.classList.toggle('is-paused', paused);
+    sb.setAttribute('aria-pressed', String(paused));
+    sb.title = paused
+      ? `Paused on ${CURRENT_HOST || 'this site'} — click to resume`
+      : (IS_SENSITIVE_SITE ? `Sensitive site (${CURRENT_HOST}) — click to pause on this site` : `Pause on ${CURRENT_HOST || 'this site'}`);
+  }
+
+  function toggleSitePause() {
+    if (!CURRENT_HOST) return;
+    const list = Array.isArray(settings.disabledSites) ? [...settings.disabledSites] : [];
+    const idx = list.indexOf(CURRENT_HOST);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      showToast(`Resumed on ${CURRENT_HOST}.`);
+    } else {
+      list.push(CURRENT_HOST);
+      closePanel();
+      showToast(`Paused on ${CURRENT_HOST}. Re-enable via extension icon.`);
+    }
+    settings.disabledSites = list;
+    chrome.storage.sync.set({ disabledSites: list });
+    updateSiteBtn();
+  }
+
+  function hideSelBar() {
+    if (selBar) selBar.classList.remove('show');
+  }
+
+  function showSelBarAt(rect) {
+    if (!selBar || !rect || panelOpen || isSitePaused() || !settings.showBubble) return;
+    if (rect.width === 0 && rect.height === 0) return;
+    selBar.classList.add('show');
+    const bw = selBar.offsetWidth || 210;
+    const bh = selBar.offsetHeight || 30;
+    const x = Math.max(8, Math.min(window.innerWidth - bw - 8, rect.left + rect.width / 2 - bw / 2));
+    const y = rect.top > bh + 12 ? rect.top - bh - 8 : Math.min(window.innerHeight - bh - 8, rect.bottom + 8);
+    selBar.style.left = x + 'px';
+    selBar.style.top = y + 'px';
+  }
+
   function setTab(id) {
     activeTab = id;
     tabsEl.forEach((b) => {
       const on = b.dataset.tab === id;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
     });
     const tab = TABS.find((t) => t.id === id);
 
     primaryBtn.querySelector('.go-label').textContent = tab.btn;
+    input.placeholder = id === 'compose' ? 'e.g., Write a polite follow-up to a client about the proposal…' : 'Select text on the page or paste it here…';
+    updateStats();
     controlsEl.innerHTML = '';
     syncSelects();
     renderResults();
@@ -755,6 +992,9 @@
         curTarget = a;
         syncSelects();
       });
+    } else if (activeTab === 'compose') {
+      controlsEl.innerHTML = `<select class="sel" id="aiwa-format" aria-label="Draft format">${['Email','Reply','Social post','LinkedIn post','Outline','Meeting note'].map((v) => `<option value="${v}" ${v === curFormat ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+      controlsEl.querySelector('#aiwa-format').addEventListener('change', (e) => { curFormat = e.target.value; });
     } else if (activeTab === 'reword') {
       controlsEl.innerHTML = `
         <select class="sel" id="aiwa-tone" title="Tone">
@@ -813,6 +1053,7 @@
   function updateCtxBtn() {
     if (!ctxBtn) return;
     ctxBtn.classList.toggle('on', !!settings.smartContext);
+    ctxBtn.setAttribute('aria-pressed', String(!!settings.smartContext));
     ctxBtn.title = settings.smartContext
       ? 'Smart context ON — page title, site and nearby text are sent for better results. Click to disable.'
       : 'Smart context OFF — only the selected text is sent. Click to enable.';
@@ -859,7 +1100,7 @@
     panelOpen = true;
     updateBubbleState();
     if (lastSelection) input.value = lastSelection;
-    autoGrow();
+    autoGrow(); updateStats();
     positionPanel();
     requestAnimationFrame(positionPanel);
     if (opts.autoTranslate && activeTab === 'translate' && input.value.trim() && lastSelection && lastSelection !== lastAutoKey) {
@@ -900,16 +1141,24 @@
   // ------------------------------------------------------------------- tasks
 
   function buildPayload(task, text) {
-    const ctx = settings.smartContext && lastCtx ? lastCtx : null;
-    if (task === 'translate') return { text, sourceLang: curSource, targetLang: curTarget, pageContext: ctx };
-    if (task === 'reword') return { text, tone: curTone, pageContext: ctx };
+    const effectiveCtx = settings.smartContext && !IS_SENSITIVE_SITE && lastCtx ? lastCtx : null;
+    if (task === 'translate') return { text, sourceLang: curSource, targetLang: curTarget, pageContext: effectiveCtx };
+    if (task === 'reword') return { text, tone: curTone, pageContext: effectiveCtx };
+    if (task === 'compose') return { text, format: curFormat, pageContext: effectiveCtx };
     if (task === 'define') {
       const words = text.trim().split(/\s+/);
       const word = words.length <= 4 ? text.trim() : words[0];
-      const context = (ctx && ctx.surrounding) || lastSelection || text;
-      return { word, context, pageContext: ctx };
+      const context = (effectiveCtx && effectiveCtx.surrounding) || lastSelection || text;
+      return { word, context, pageContext: effectiveCtx };
     }
-    return { text, pageContext: ctx };
+    return { text, pageContext: effectiveCtx };
+  }
+
+  function updateUsageFooter(usage) {
+    if (!usage || !panel) return;
+    usageInfo = usage;
+    const el = panel.querySelector('#aiwa-usage-note');
+    if (el) el.textContent = `${usage.hourCount}/${usage.limitHour} req this hour`;
   }
 
   function runTask(task) {
@@ -920,22 +1169,63 @@
       input.focus();
       return;
     }
+    const submittedText = text;
+    const version = (requestVersions[task] || 0) + 1;
+    requestVersions[task] = version;
     busy[task] = true;
+    streamPreview[task] = '';
+    if (primaryBtn) primaryBtn.disabled = true;
     if (task === activeTab) renderResults();
 
-    chrome.runtime.sendMessage({ type: 'GEMINI_TASK', task, payload: buildPayload(task, text) })
-      .then((res) => {
-        busy[task] = false;
-        if (!res) results[task] = { error: 'No response from the extension. Try reloading the page.' };
-        else if (!res.ok) results[task] = { error: res.error || 'Request failed.' };
-        else results[task] = { data: res.data };
-        if (task === activeTab) renderResults();
-      })
-      .catch((err) => {
-        busy[task] = false;
-        results[task] = { error: (err && err.message) || String(err) };
-        if (task === activeTab) renderResults();
-      });
+    const finish = (res) => {
+      if (version !== requestVersions[task] || input.value.trim() !== submittedText) return;
+      busy[task] = false;
+      streamPreview[task] = '';
+      if (primaryBtn) primaryBtn.disabled = false;
+      if (!res) results[task] = { error: 'No response from the extension. Try reloading the page.' };
+      else if (!res.ok) results[task] = { error: res.error || 'Request failed.' };
+      else {
+        results[task] = { data: res.data };
+        if (res.usage) updateUsageFooter(res.usage);
+      }
+      if (task === activeTab) renderResults();
+    };
+
+    const payload = buildPayload(task, text);
+    if (typeof chrome.runtime.connect === 'function') {
+      try {
+        const port = chrome.runtime.connect({ name: 'AIWA_TASK_STREAM' });
+        let settled = false;
+        port.onMessage.addListener((m) => {
+          if (version !== requestVersions[task] || input.value.trim() !== submittedText) {
+            settled = true; try { port.disconnect(); } catch (_) {} return;
+          }
+          if (m.type === 'CHUNK') {
+            streamPreview[task] = m.text || '';
+            if (task === activeTab) renderResults();
+          } else if (m.type === 'DONE') {
+            settled = true; try { port.disconnect(); } catch (_) {}
+            finish({ ok: true, data: m.data, usage: m.usage });
+          } else if (m.type === 'ERROR') {
+            settled = true; try { port.disconnect(); } catch (_) {}
+            finish({ ok: false, error: m.error });
+          }
+        });
+        port.onDisconnect.addListener(() => {
+          if (!settled) {
+            chrome.runtime.sendMessage({ type: 'AIWA_TASK', task, payload })
+              .then(finish)
+              .catch((err) => finish({ ok: false, error: (err && err.message) || String(err) }));
+          }
+        });
+        port.postMessage({ type: 'START', task, payload });
+        return;
+      } catch (_) { /* fall back to sendMessage */ }
+    }
+
+    chrome.runtime.sendMessage({ type: 'AIWA_TASK', task, payload })
+      .then(finish)
+      .catch((err) => finish({ ok: false, error: (err && err.message) || String(err) }));
   }
 
   // ----------------------------------------------------------------- results
@@ -951,11 +1241,12 @@
     const state = results[task];
 
     if (busy[task]) {
-      const labels = { translate: 'Translating…', grammar: 'Fixing…', reword: 'Rewording…', define: 'Looking up…', coach: 'Analyzing…' };
+      const labels = { translate: 'Translating…', grammar: 'Fixing…', reword: 'Rewording…', define: 'Looking up…', coach: 'Analyzing…', shorten: 'Shortening…', expand: 'Expanding…', summarize: 'Summarizing…', compose: 'Drafting…' };
+      const preview = streamPreview[task] ? `<div class="stream-pre">${esc(streamPreview[task].slice(-260))}</div>` : '';
       resultsEl.innerHTML = `
         <div class="loading">
           <div class="load-line"><span class="spinner"></span>${labels[task] || 'Working…'}</div>
-          <div class="sk-card">
+          ${preview || `<div class="sk-card">
             <div class="sk" style="width:24%"></div>
             <div class="sk" style="width:94%;margin-top:10px"></div>
             <div class="sk" style="width:62%;margin-top:7px"></div>
@@ -964,7 +1255,7 @@
             <div class="sk" style="width:18%"></div>
             <div class="sk" style="width:88%;margin-top:10px"></div>
             <div class="sk" style="width:48%;margin-top:7px"></div>
-          </div>
+          </div>`}
         </div>`;
       return;
     }
@@ -975,7 +1266,11 @@
         grammar: { t: 'Polish your writing', d: 'Select or paste text, then run Fix Grammar for corrections with explanations.' },
         reword: { t: 'Find the right tone', d: 'Pick a tone and get three fresh ways to say the same thing.' },
         define: { t: 'Look up a word', d: 'Select a word on the page and run Define for meaning, synonyms and usage.' },
-        coach: { t: 'Get writing feedback', d: 'Run Analyze for a clarity score, detected tone, strengths and fixes.' }
+        coach: { t: 'Get writing feedback', d: 'Run Analyze for a clarity score, detected tone, strengths and fixes.' },
+        shorten: {t: 'Make every word count', d: 'Get concise versions that preserve your meaning and important details.'},
+        expand: {t: 'Develop your ideas', d: 'Expand a rough idea into polished writing without inventing facts.'},
+        summarize: {t: 'Understand text faster', d: 'Turn long passages into key takeaways and a brief executive summary.'},
+        compose: {t: 'Start with a clear brief', d: 'Describe what you need. Get professional emails, replies, outlines or social drafts.'}
       };
       const h = hints[task] || { t: 'Ready', d: '' };
       resultsEl.innerHTML = `
@@ -993,14 +1288,15 @@
     }
 
     if (task === 'translate') resultsEl.innerHTML = renderTranslate(state.data);
-    else if (task === 'grammar' || task === 'reword') resultsEl.innerHTML = renderOptions(state.data);
+    else if (['grammar','reword','shorten','expand'].includes(task)) resultsEl.innerHTML = renderOptions(state.data);
     else if (task === 'define') resultsEl.innerHTML = renderDefine(state.data);
     else if (task === 'coach') resultsEl.innerHTML = renderCoach(state.data);
+    else if (task === 'summarize' || task === 'compose') resultsEl.innerHTML = renderTranslate(state.data);
   }
 
   function renderTranslate(data) {
     const options = (data && data.options) || [];
-    if (!options.length) return `<div class="empty"><div class="empty-ico">${ICON_SPARK}</div><b>No translation returned</b><p>Try a different selection or run it again.</p></div>`;
+    if (!options.length) return `<div class="empty"><div class="empty-ico">${ICON_SPARK}</div><b>No result returned</b><p>Try a different selection or run it again.</p></div>`;
     const det = (curSource === 'Auto-detect' && data.sourceLanguage)
       ? `<div class="detected">${ICON_GLOBE}Detected <b>${esc(data.sourceLanguage)}</b></div>`
       : '';
@@ -1009,8 +1305,9 @@
         <span class="chip">${esc(o.nuance || 'Option ' + (i + 1))}</span>
         <p class="txt">${esc(o.text)}</p>
         <div class="acts">
-          <button class="ic" data-act="speak" data-i="${i}" data-task="translate" title="Listen">${ICON_SPEAK}</button>
-          <button class="ic" data-act="copy" data-i="${i}" data-task="translate" title="Copy">${ICON_COPY}</button>
+          <button class="ic" data-act="speak" data-i="${i}" data-task="${activeTab}" aria-label="Read result aloud" title="Listen">${ICON_SPEAK}</button>
+          <button class="replace-btn" data-act="replace" data-i="${i}" data-task="${activeTab}" title="Apply this result to the last editable selection">Apply to field</button>
+          <button class="ic" data-act="copy" data-i="${i}" data-task="${activeTab}" aria-label="Copy result" title="Copy">${ICON_COPY}</button>
         </div>
       </div>`).join('');
   }
@@ -1025,7 +1322,8 @@
         ${(o.explanations || []).length ? `<ul class="exps">${o.explanations.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         <div class="acts">
           <button class="ic" data-act="speak" data-i="${i}" data-task="${activeTab}" title="Listen">${ICON_SPEAK}</button>
-          <button class="ic" data-act="copy" data-i="${i}" data-task="${activeTab}" title="Copy">${ICON_COPY}</button>
+          <button class="replace-btn" data-act="replace" data-i="${i}" data-task="${activeTab}" title="Apply this result to the last editable selection">Apply to field</button>
+          <button class="ic" data-act="copy" data-i="${i}" data-task="${activeTab}" aria-label="Copy result" title="Copy">${ICON_COPY}</button>
         </div>
       </div>`).join('');
   }
@@ -1076,6 +1374,78 @@
         ${suggestions.map((s) => `<div class="item"><span class="badge a">!</span><p>${esc(s)}</p></div>`).join('')}</div>` : ''}`;
   }
 
+  // Safely remember a selection inside a REAL editable field. We never capture
+  // password values, invisible input types, or text inside our own Shadow DOM.
+  function rememberEditable() {
+    const el = document.activeElement;
+    if (!el || el === host || (root && root.contains(el))) return;
+    if ((el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) &&
+        (el instanceof HTMLTextAreaElement || ['text','search','url','tel'].includes(el.type))) {
+      const begin = el.selectionStart, end = el.selectionEnd;
+      if (begin == null || end == null || end <= begin) return;
+      const selected = el.value.slice(begin,end);
+      if (!selected || selected.length > MAX_SEL) return;
+      editableSnapshot = {kind:'input', el, begin, end, original:selected, originalValue:el.value};
+      lastSelection = selected; lastCtx = captureContext(selected);
+      return;
+    }
+    if (el.isContentEditable) {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      if (!el.contains(range.commonAncestorContainer)) return;
+      const original = range.toString();
+      if (!original || original.length > MAX_SEL) return;
+      editableSnapshot = {kind:'rich', el, range:range.cloneRange(), original};
+      lastSelection = original; lastCtx = captureContext(original);
+    }
+  }
+
+  function applyToField(text) {
+    const snap = editableSnapshot;
+    if (!snap || !text) return 'Select some text in an editable field before using Apply.';
+    const el = snap.el;
+    if (!el.isConnected || el.disabled || el.readOnly) return 'The original editable field is no longer available.';
+    try {
+      if (snap.kind === 'input') {
+        if (el.value !== snap.originalValue) return 'The field changed since selection. Select the text again.';
+        el.focus();
+        const nextVal = el.value.slice(0, snap.begin) + text + el.value.slice(snap.end);
+        const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+        if (setter) {
+          setter.call(el, nextVal);
+          const caret = snap.begin + text.length;
+          try { el.setSelectionRange(caret, caret); } catch (_) {}
+        } else {
+          el.setRangeText(text, snap.begin, snap.end, 'end');
+        }
+        el.dispatchEvent(new Event('input', { bubbles: true, inputType: 'insertReplacementText' }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        if (!el.isContentEditable || !snap.range.commonAncestorContainer.isConnected ||
+            snap.range.toString() !== snap.original) return 'The original selection changed. Select it again.';
+        el.focus();
+        const sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(snap.range); }
+        let inserted = false;
+        try { inserted = document.execCommand('insertText', false, text); } catch (_) { inserted = false; }
+        if (!inserted) {
+          const range = snap.range.cloneRange();
+          range.deleteContents();
+          const node = document.createTextNode(text);
+          range.insertNode(node);
+          range.setStartAfter(node); range.collapse(true);
+          if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+          el.dispatchEvent(new Event('input', { bubbles: true, inputType: 'insertReplacementText' }));
+        }
+      }
+      editableSnapshot = null;
+      updateStats();
+      return 'Applied to the original writing field.';
+    } catch (_) { return 'This editor blocks direct replacement. Use Copy instead.'; }
+  }
+
   // ------------------------------------------------------- results interactions
 
   function onResultsClick(e) {
@@ -1085,18 +1455,23 @@
 
     if (act === 'settings') {
       openOptions();
+    } else if (act === 'replace') {
+      const text = getTextFor(btn);
+      const outcome = applyToField(text);
+      showToast(outcome);
     } else if (act === 'copy') {
       const text = getTextFor(btn);
       copyText(text).then(() => {
         btn.innerHTML = ICON_CHECK;
         setTimeout(() => { btn.innerHTML = ICON_COPY; }, 1200);
-      });
+      }).catch(() => showToast('Copy failed. Select the result and copy it manually.'));
     } else if (act === 'speak') {
       const task = btn.dataset.task;
       const i = parseInt(btn.dataset.i, 10) || 0;
       const d = results[task] && results[task].data;
       const opt = d && d.options && d.options[i];
-      const lang = task === 'translate' ? curTarget : 'English';
+      const detected = opt ? detectScriptLang(opt.text) : null;
+      const lang = task === 'translate' ? curTarget : (detected || 'English');
       if (opt) toggleSpeak(opt.text, BCP47[lang] || 'en-US', btn);
     } else if (act === 'speak-word') {
       const d = results.define && results.define.data;
@@ -1128,7 +1503,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
     }
-    return Promise.resolve(legacyCopy(text));
+    return Promise.resolve().then(() => legacyCopy(text));
   }
 
   function legacyCopy(text) {
@@ -1137,8 +1512,10 @@
     ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
     document.body.removeChild(ta);
+    if (!ok) throw new Error('Clipboard copy was not allowed.');
   }
 
   // ------------------------------------------------------------------ speech
@@ -1191,15 +1568,32 @@
 
   // Track page selections so the bubble can auto-fill, and capture smart context.
   let selTimer = null;
+  document.addEventListener('keyup', rememberEditable, true);
+  document.addEventListener('mouseup', rememberEditable, true);
+  document.addEventListener('select', rememberEditable, true);
   document.addEventListener('selectionchange', () => {
+    rememberEditable();
     clearTimeout(selTimer);
     selTimer = setTimeout(() => {
       let s = '';
-      try { s = String(window.getSelection() || ''); } catch (_) {}
+      let rect = null;
+      try {
+        const sel = window.getSelection();
+        s = String(sel || '');
+        if (sel && sel.rangeCount && !sel.isCollapsed && !(root && root.contains(sel.anchorNode))) {
+          rect = sel.getRangeAt(0).getBoundingClientRect();
+        }
+      } catch (_) {}
       s = s.trim();
-      if (s) {
+      if (s && !(root && root.contains(window.getSelection()?.anchorNode))) {
         lastSelection = s.length > MAX_SEL ? s.slice(0, MAX_SEL) : s;
         lastCtx = captureContext(lastSelection);
+        if (rect && !isSitePaused()) {
+          if (!host && settings.showBubble) mount();
+          showSelBarAt(rect);
+        }
+      } else {
+        hideSelBar();
       }
     }, 200);
   }, true);
@@ -1220,11 +1614,19 @@
     if (panelOpen) positionPanel();
   });
 
-  // Toolbar icon → TOGGLE_PANEL (from background service worker).
+  // Toolbar icon → TOGGLE_PANEL or context menu → RUN_CONTEXT_TASK.
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    if (msg && msg.type === 'TOGGLE_PANEL') {
+    if (!msg) return undefined;
+    if (msg.type === 'TOGGLE_PANEL') {
       if (panelOpen) closePanel();
       else openPanel({ autoTranslate: true });
+      sendResponse({ ok: true });
+    } else if (msg.type === 'RUN_CONTEXT_TASK' && msg.task) {
+      if (msg.text) lastSelection = String(msg.text).slice(0, MAX_SEL);
+      hideSelBar();
+      openPanel({ autoTranslate: false });
+      setTab(msg.task);
+      if (input.value.trim()) runTask(msg.task);
       sendResponse({ ok: true });
     }
     return undefined;

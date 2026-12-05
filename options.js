@@ -3,7 +3,7 @@
 
 'use strict';
 
-const LANGS = ['English', 'Nepali', 'Hindi', 'Spanish', 'French', 'German', 'Chinese', 'Japanese'];
+const LANGS = ['English', 'Nepali', 'Nepal Bhasa (Newari)', 'Hindi', 'Spanish', 'French', 'German', 'Chinese', 'Japanese'];
 
 // Must match BUBBLE_THEMES in content.js and THEMES in tools/gen-icons.cjs
 const ICON_THEMES = [
@@ -20,7 +20,7 @@ const BUBBLE_SIZE_DEFAULT = 48;
 const BUBBLE_SIZE_MIN = 36;
 const BUBBLE_SIZE_MAX = 64;
 
-let selectedTheme = 'black';
+let selectedTheme = 'indigo';
 
 const $ = (id) => document.getElementById(id);
 
@@ -78,7 +78,7 @@ function fillModels(sel, models, saved, defaultLabel) {
   for (const m of models || []) {
     if (m !== saved) opts.push({ v: m, label: m });
   }
-  sel.innerHTML = opts.map((o) => `<option value="${o.v}" ${o.v === (saved || '') ? 'selected' : ''}>${o.label}</option>`).join('');
+  sel.replaceChildren(...opts.map((o) => { const el = document.createElement('option'); el.value = o.v; el.textContent = o.label; el.selected = o.v === (saved || ''); return el; }));
 }
 
 function currentProvider() {
@@ -91,8 +91,20 @@ function setProvider(prov) {
   $('openaiSection').style.display = prov === 'openai' ? '' : 'none';
 }
 
+async function migrateSecrets() {
+  const [local, synced] = await Promise.all([
+    chrome.storage.local.get(['apiKey','openaiApiKey']),
+    chrome.storage.sync.get(['apiKey','openaiApiKey'])
+  ]);
+  const moved = {};
+  for (const k of ['apiKey','openaiApiKey']) if (!local[k] && synced[k]) moved[k] = synced[k];
+  if (Object.keys(moved).length) await chrome.storage.local.set(moved);
+  await chrome.storage.sync.remove(['apiKey','openaiApiKey']);
+}
+
 async function load() {
-  const s = await chrome.storage.sync.get({
+  await migrateSecrets();
+  const [syncSettings, localSecrets] = await Promise.all([chrome.storage.sync.get({
     provider: 'gemini',
     apiKey: '',
     model: '',
@@ -104,15 +116,16 @@ async function load() {
     sourceLang: 'Auto-detect',
     targetLang: 'Nepali',
     showBubble: true,
-    smartContext: true,
-    iconTheme: 'black',
+    smartContext: false,
+    iconTheme: 'indigo',
     bubbleSize: BUBBLE_SIZE_DEFAULT
-  });
+  }), chrome.storage.local.get({apiKey:'', openaiApiKey:''})]);
+  const s = {...syncSettings, ...localSecrets};
 
   setProvider(s.provider);
   $('apiKey').value = s.apiKey || '';
-  fillModels($('model'), null, s.model, 'Default (gemini-3-flash-preview)');
-  fillModels($('coachModel'), null, s.coachModel, 'Default (gemini-3-pro-preview)');
+  fillModels($('model'), null, s.model, 'Default (gemini-3.8-flash)');
+  fillModels($('coachModel'), null, s.coachModel, 'Default (gemini-3.8-flash)');
   $('openaiBaseUrl').value = s.openaiBaseUrl || '';
   $('openaiApiKey').value = s.openaiApiKey || '';
   fillModels($('openaiModel'), null, s.openaiModel, '— fetch models —');
@@ -122,7 +135,7 @@ async function load() {
   fillSelect($('targetLang'), LANGS, s.targetLang);
   $('showBubble').checked = s.showBubble !== false;
   $('smartContext').checked = s.smartContext !== false;
-  selectedTheme = ICON_THEMES.some((t) => t.id === s.iconTheme) ? s.iconTheme : 'black';
+  selectedTheme = ICON_THEMES.some((t) => t.id === s.iconTheme) ? s.iconTheme : 'indigo';
   renderSwatches();
   $('bubbleSize').value = String(clampBubbleSize(s.bubbleSize));
   renderSizePreview();
@@ -135,11 +148,9 @@ async function load() {
 async function save() {
   await chrome.storage.sync.set({
     provider: currentProvider(),
-    apiKey: $('apiKey').value.trim(),
     model: $('model').value,
     coachModel: $('coachModel').value,
     openaiBaseUrl: $('openaiBaseUrl').value.trim() || 'https://api.openai.com/v1',
-    openaiApiKey: $('openaiApiKey').value.trim(),
     openaiModel: $('openaiModel').value,
     openaiCoachModel: $('openaiCoachModel').value,
     sourceLang: $('sourceLang').value,
@@ -149,6 +160,8 @@ async function save() {
     iconTheme: selectedTheme,
     bubbleSize: clampBubbleSize($('bubbleSize').value)
   });
+  await chrome.storage.local.set({apiKey: $('apiKey').value.trim(), openaiApiKey: $('openaiApiKey').value.trim()});
+  await chrome.storage.sync.remove(['apiKey','openaiApiKey']);
   const note = $('saveNote');
   note.classList.add('show');
   setTimeout(() => note.classList.remove('show'), 1600);
@@ -194,8 +207,8 @@ async function fetchGeminiModels(silent) {
     if (!res || !res.ok) throw new Error((res && res.error) || 'Failed');
     const savedModel = $('model').value;
     const savedCoach = $('coachModel').value;
-    fillModels($('model'), res.models, savedModel, 'Default (gemini-3-flash-preview)');
-    fillModels($('coachModel'), res.models, savedCoach, 'Default (gemini-3-pro-preview)');
+    fillModels($('model'), res.models, savedModel, 'Default (gemini-3.8-flash)');
+    fillModels($('coachModel'), res.models, savedCoach, 'Default (gemini-3.8-flash)');
     status.className = 'status ok';
     status.textContent = `✓ ${res.models.length} models fetched`;
   } catch (e) {
@@ -237,7 +250,7 @@ async function resetPos() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  load();
+  load().catch((e) => { $('geminiStatus').className = 'status err'; $('geminiStatus').textContent = 'Settings could not load: ' + e.message; });
 
   document.querySelectorAll('.prov-tab').forEach((t) =>
     t.addEventListener('click', () => {
