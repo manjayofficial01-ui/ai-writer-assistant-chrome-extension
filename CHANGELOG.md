@@ -1,3 +1,15 @@
+# Changelog — 2.2.0
+
+## Delivered
+
+- **Fact preservation (ported from the Anna app):** every provider prompt now carries a highest-priority FACT LOCK rule — numbers, dates, times, names, room/ID codes and AM/PM markers are treated as verbatim data. A deterministic post-check removes AM/PM the model invents when the source never supplied a time of day (for example `10:30` → `10:30 AM`), and a visible note reports the correction.
+- **Clean copy output:** model responses are normalized before display so Markdown emphasis, spaced bold, no-space bullets, headings, blockquotes, links and inline-code markers no longer survive into Copy/Apply. Standalone math asterisks such as `2 * 3` are preserved.
+- **Translate target guard:** Translate refuses to run without an explicit target language. Both the panel and the service worker reject `Auto-detect`, `Same as input`, blank or unknown targets before any provider call, so no false-success result can be produced.
+- **Document input:** the panel now has an **Upload file** button and drag-and-drop support for `.txt`, `.md`, `.csv`, `.json`, `.log` and similar text files, with a 2 MB per-file cap and a visible hint.
+- **Persistent History:** results are saved to `chrome.storage.local` (up to 30 entries) and shown in a History list inside the panel. Entries can be loaded back into the editor, copied, individually deleted, or cleared with a two-step confirmation. The list survives closing and reopening the panel/browser.
+
+---
+
 # Changelog — 2.1.0
 
 ## Delivered

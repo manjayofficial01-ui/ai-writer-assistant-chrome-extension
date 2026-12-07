@@ -89,6 +89,11 @@
 
   const results = {}; // per-task: { data } | { error }
   const busy = {};    // per-task: boolean
+  const HISTORY_KEY = 'aiwaHistoryV1';
+  const HISTORY_MAX = 30;
+  let history = [];
+  let historyEl = null;
+  let historyClearArmed = null;
   let speakBtn = null;
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
@@ -290,6 +295,45 @@
       border: 2px solid transparent; background-clip: content-box;
     }
     .results::-webkit-scrollbar-thumb:hover { background: #D6CBB6; border: 2px solid transparent; background-clip: content-box; }
+    .fact-note {
+      margin: 0 0 10px; padding: 7px 10px; border-radius: 9px;
+      border: 1px solid var(--line-2); background: var(--surface-2);
+      font-size: 10.5px; line-height: 1.45; color: var(--ink-2);
+    }
+    .mini-btn {
+      border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface);
+      color: var(--ink-2); font: 600 10px var(--font); padding: 4px 8px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { border-color: var(--focus); color: var(--ink); }
+    .input.drop-active { border-color: var(--focus); background: var(--accent-soft); box-shadow: var(--ring); }
+    .aiwa-history {
+      flex: none; max-height: 188px; overflow-y: auto; padding: 10px 12px 12px;
+      border-top: 1px solid var(--line); background: var(--surface-2);
+    }
+    .hist-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 650; color: var(--ink-2); }
+    .hist-head b { color: var(--ink-3); font-weight: 550; }
+    .hist-clear {
+      border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface);
+      color: var(--ink-2); font: 600 10px var(--font); padding: 3px 7px; cursor: pointer;
+    }
+    .hist-clear:hover { border-color: var(--focus); color: var(--ink); }
+    .hist-note { margin: 4px 0 8px; font-size: 10px; line-height: 1.4; color: var(--ink-3); }
+    .hist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .hist-item {
+      display: flex; align-items: center; gap: 6px; padding: 7px 8px;
+      border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+    }
+    .hist-main { flex: 1; min-width: 0; border: 0; background: transparent; text-align: left; cursor: pointer; padding: 0; font: inherit; color: var(--ink); }
+    .hist-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--ink-3); }
+    .hist-meta b { color: var(--accent-ink); }
+    .hist-snippet { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hist-copy, .hist-del {
+      border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface);
+      color: var(--ink-2); font: 600 10px var(--font); padding: 3px 6px; cursor: pointer;
+    }
+    .hist-copy:hover, .hist-del:hover { border-color: var(--focus); color: var(--ink); }
+    .hist-empty { padding: 7px 2px; font-size: 10.5px; color: var(--ink-3); }
 
     .detected {
       display: inline-flex; align-items: center; gap: 6px; margin: 0 2px 10px;
@@ -585,6 +629,7 @@
     curTarget = settings.targetLang;
     updateCtxBtn();
     updateProviderLabel();
+    loadHistory();
     const frameOk = !IS_SUBFRAME || (window.innerWidth >= 240 && window.innerHeight >= 140);
     if (settings.showBubble && !isSitePaused() && frameOk) mount();
   });
@@ -830,10 +875,20 @@
       <div class="tabs" role="tablist">${TABS.map((t, idx) => `<button class="tab" role="tab" aria-selected="false" tabindex="${idx === 0 ? '0' : '-1'}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>
       <div class="body">
         <textarea class="input" aria-label="Text to process" placeholder="Select text, paste writing, or describe what you want to draft…" spellcheck="false" rows="3"></textarea>
-        <div class="entry-meta"><span class="meta-hint">Select or paste text to get started</span><span class="text-stats">0 words · 0 characters</span></div>
+        <div class="entry-meta">
+          <span class="meta-hint">Select, paste, upload, or drop text here</span>
+          <button class="mini-btn upload-btn" type="button" title="Load a .txt, .md, .csv, .json or .log file">Upload file</button>
+          <input class="file-input" type="file" accept=".txt,.md,.markdown,.csv,.tsv,.json,.log,.xml,.yml,.yaml" multiple hidden />
+          <span class="text-stats">0 words · 0 characters</span>
+        </div>
         <div class="controls"></div>
         <button class="go"><span class="go-label">Translate</span><kbd class="go-kbd"></kbd></button>
         <div class="results" id="aiwa-results" role="tabpanel" aria-live="polite"></div>
+        <div class="aiwa-history" aria-label="Generation history">
+          <div class="hist-head"><span>History <b class="hist-count">(0)</b></span><button class="hist-clear" type="button">Clear all</button></div>
+          <p class="hist-note">Saved in this browser — still here after you close and reopen the panel.</p>
+          <ul class="hist-list"></ul>
+        </div>
         <div class="workspace-footer"><span><i class="privacy-dot"></i><span id="aiwa-privacy-note">Sent to configured AI only when you run a task</span></span><span id="aiwa-usage-note">Copy or apply your preferred result</span></div>
       </div>
     `;
@@ -842,6 +897,7 @@
     input = panel.querySelector('.input');
     controlsEl = panel.querySelector('.controls');
     resultsEl = panel.querySelector('.results');
+    historyEl = panel.querySelector('.aiwa-history');
     primaryBtn = panel.querySelector('.go');
     tabsEl = panel.querySelectorAll('.tab');
     ctxBtn = panel.querySelector('.ctxbtn');
@@ -885,6 +941,42 @@
     });
     updateSiteBtn();
     resultsEl.addEventListener('click', onResultsClick);
+    historyEl.addEventListener('click', onHistoryClick);
+    const histClear = historyEl.querySelector('.hist-clear');
+    histClear.addEventListener('click', () => {
+      if (!history.length) return;
+      if (historyClearArmed) {
+        clearTimeout(historyClearArmed); historyClearArmed = null;
+        history = []; saveHistory(); renderHistory();
+        histClear.textContent = 'Clear all'; showToast('History cleared.');
+      } else {
+        histClear.textContent = 'Really clear?';
+        historyClearArmed = setTimeout(() => { historyClearArmed = null; histClear.textContent = 'Clear all'; }, 3000);
+      }
+    });
+
+    const uploadBtn = panel.querySelector('.upload-btn');
+    const fileInput = panel.querySelector('.file-input');
+    uploadBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => { loadFiles(fileInput.files); fileInput.value = ''; });
+    for (const ev of ['dragenter', 'dragover']) {
+      input.addEventListener(ev, (e) => { e.preventDefault(); input.classList.add('drop-active'); });
+    }
+    for (const ev of ['dragleave', 'drop']) {
+      input.addEventListener(ev, () => input.classList.remove('drop-active'));
+    }
+    input.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        loadFiles(e.dataTransfer.files);
+      } else {
+        const dropped = e.dataTransfer && e.dataTransfer.getData('text/plain');
+        if (dropped && dropped.trim()) {
+          input.value = input.value ? `${input.value}\n\n${dropped}` : dropped;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    });
 
     updateCtxBtn();
     updateProviderLabel();
@@ -901,7 +993,7 @@
     if (s) s.textContent = `${words} words · ${v.length} characters`;
     const hint = panel.querySelector('.meta-hint');
     if (hint) hint.textContent = activeTab === 'compose' ? 'Describe the message you want to write' :
-      editableSnapshot ? 'Editable selection captured · Apply to field available' : 'Select or paste text to get started';
+      editableSnapshot ? 'Editable selection captured · Apply to field available' : 'Select, paste, upload, or drop text here';
   }
 
   function autoGrow() {
@@ -1161,6 +1253,132 @@
     if (el) el.textContent = `${usage.hourCount}/${usage.limitHour} req this hour`;
   }
 
+  // ------------------------------------------------- history + file input
+
+  function historyOutput(task, data) {
+    if (!data) return '';
+    if (Array.isArray(data.options)) return (data.options[0] && data.options[0].text) || '';
+    if (task === 'define') return data.definition || '';
+    if (task === 'coach') return (data.strengths || []).join('\n') || '';
+    return '';
+  }
+
+  function loadHistory() {
+    chrome.storage.local.get({ [HISTORY_KEY]: [] }, (s) => {
+      history = Array.isArray(s[HISTORY_KEY]) ? s[HISTORY_KEY].slice(0, HISTORY_MAX) : [];
+      renderHistory();
+    });
+  }
+
+  function saveHistory() {
+    chrome.storage.local.set({ [HISTORY_KEY]: history.slice(0, HISTORY_MAX) }, () => {
+      if (chrome.runtime.lastError) showToast('History could not be saved in this browser.');
+    });
+  }
+
+  function rememberHistory(task, source, data) {
+    const output = historyOutput(task, data);
+    if (!String(output || '').trim()) return;
+    const tab = TABS.find((t) => t.id === task);
+    history.unshift({
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      task, label: tab ? tab.label : task,
+      source: String(source || '').slice(0, 4000),
+      output: String(output).slice(0, 8000),
+      at: Date.now()
+    });
+    history = history.slice(0, HISTORY_MAX);
+    saveHistory();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (!historyEl) return;
+    const count = historyEl.querySelector('.hist-count');
+    if (count) count.textContent = `(${history.length})`;
+    const list = historyEl.querySelector('.hist-list');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!history.length) {
+      list.innerHTML = '<li class="hist-empty">No generations yet — results you create are saved here.</li>';
+      return;
+    }
+    for (const item of history) {
+      const li = document.createElement('li');
+      li.className = 'hist-item';
+      li.dataset.id = item.id;
+
+      const main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'hist-main';
+      main.dataset.act = 'hist-load';
+      main.title = 'Load this source and result';
+      main.innerHTML =
+        `<span class="hist-meta"><b>${esc(item.label || item.task)}</b>` +
+        `<time>${esc(new Date(item.at).toLocaleString())}</time></span>` +
+        `<span class="hist-snippet">${esc(String(item.output || '').replace(/\s+/g, ' ').slice(0, 90))}</span>`;
+
+      const copy = document.createElement('button');
+      copy.type = 'button'; copy.className = 'hist-copy'; copy.dataset.act = 'hist-copy';
+      copy.textContent = 'Copy'; copy.title = 'Copy this result';
+
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'hist-del'; del.dataset.act = 'hist-del';
+      del.textContent = '✕'; del.title = 'Delete this entry'; del.setAttribute('aria-label', 'Delete history entry');
+
+      li.append(main, copy, del);
+      list.appendChild(li);
+    }
+  }
+
+  function onHistoryClick(e) {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const li = btn.closest('.hist-item');
+    const entry = history.find((x) => x.id === (li && li.dataset.id));
+    if (!entry) return;
+    const act = btn.dataset.act;
+    if (act === 'hist-copy') {
+      copyText(entry.output).then(() => showToast('Copied from History.')).catch(() => showToast('Copy failed — select the text manually.'));
+    } else if (act === 'hist-del') {
+      history = history.filter((x) => x.id !== entry.id);
+      saveHistory(); renderHistory(); showToast('Entry deleted from History.');
+    } else if (act === 'hist-load') {
+      input.value = entry.source || '';
+      autoGrow(); updateStats();
+      setTab(TABS.some((t) => t.id === entry.task) ? entry.task : 'translate');
+      showToast('Loaded from History.');
+    }
+  }
+
+  function loadFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const notes = [];
+    for (const file of files) {
+      if (file.size > 2 * 1024 * 1024) {
+        notes.push(`"${file.name}" is over 2 MB — paste the part you need.`);
+        continue;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+        if (!text.trim()) notes.push(`"${file.name}" is empty.`);
+        else {
+          input.value = input.value ? `${input.value}\n\n${text}` : text;
+          notes.push(`Loaded "${file.name}" (${text.length.toLocaleString()} chars).`);
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast(notes.join(' '));
+      };
+      reader.onerror = () => {
+        notes.push(`Couldn't read "${file.name}".`);
+        showToast(notes.join(' '));
+      };
+      reader.readAsText(file);
+    }
+  }
+
   function runTask(task) {
     const text = (input.value || '').trim();
     if (!text) {
@@ -1168,6 +1386,15 @@
       setTimeout(() => input.classList.remove('shake'), 400);
       input.focus();
       return;
+    }
+    if (task === 'translate') {
+      const target = (curTarget || '').trim();
+      const lower = target.toLowerCase();
+      if (!target || ['auto', 'auto-detect', 'same', 'same as input', 'none'].includes(lower)) {
+        showToast('Choose an explicit target language before translating.');
+        setTab('translate');
+        return;
+      }
     }
     const submittedText = text;
     const version = (requestVersions[task] || 0) + 1;
@@ -1186,6 +1413,7 @@
       else if (!res.ok) results[task] = { error: res.error || 'Request failed.' };
       else {
         results[task] = { data: res.data };
+        rememberHistory(task, submittedText, res.data);
         if (res.usage) updateUsageFooter(res.usage);
       }
       if (task === activeTab) renderResults();
@@ -1287,11 +1515,13 @@
       return;
     }
 
-    if (task === 'translate') resultsEl.innerHTML = renderTranslate(state.data);
-    else if (['grammar','reword','shorten','expand'].includes(task)) resultsEl.innerHTML = renderOptions(state.data);
-    else if (task === 'define') resultsEl.innerHTML = renderDefine(state.data);
-    else if (task === 'coach') resultsEl.innerHTML = renderCoach(state.data);
-    else if (task === 'summarize' || task === 'compose') resultsEl.innerHTML = renderTranslate(state.data);
+    const factNote = state.data && state.data._factRepaired
+      ? '<div class="fact-note">Fact check: removed AM/PM that the source did not contain.</div>' : '';
+    if (task === 'translate') resultsEl.innerHTML = factNote + renderTranslate(state.data);
+    else if (['grammar','reword','shorten','expand'].includes(task)) resultsEl.innerHTML = factNote + renderOptions(state.data);
+    else if (task === 'define') resultsEl.innerHTML = factNote + renderDefine(state.data);
+    else if (task === 'coach') resultsEl.innerHTML = factNote + renderCoach(state.data);
+    else if (task === 'summarize' || task === 'compose') resultsEl.innerHTML = factNote + renderTranslate(state.data);
   }
 
   function renderTranslate(data) {

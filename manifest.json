@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Writer Studio \u2014 Premium Writing Assistant",
   "short_name": "Writer Studio",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "minimum_chrome_version": "116",
   "author": "Manjay Dongol",
   "homepage_url": "https://github.com/manjayofficial01-ui/ai-writer-assistant-chrome-extension",
