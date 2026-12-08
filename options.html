@@ -5,97 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Writer Studio — Settings</title>
   <style>
+    /* ============================================================ tokens */
     :root {
       color-scheme: light dark;
-      --bg: #F6F1E7;
-      --surface: #FFFDF8;
-      --surface-2: #F8F3E9;
-      --surface-3: #F0EADD;
-      --line: #EAE3D5;
-      --line-2: #DED4C2;
-      --ink: #171512;
-      --ink-2: #5B5549;
-      --ink-3: #958D7E;
-      --accent: #1A1814;
-      --accent-2: #8F8574;
-      --accent-soft: #F4EEE2;
-      --accent-ink: #2A261F;
-      --ring: 0 0 0 3px rgba(26, 24, 20, .09);
-      --ok: #5F7052;
-      --ok-soft: #EEF1E6;
-      --err: #A34C41;
-      --err-soft: #FBF1EE;
-      --shadow-card: 0 1px 2px rgba(33, 28, 20, .04), 0 12px 32px -20px rgba(33, 28, 20, .22);
-      --shadow-float: 0 1px 2px rgba(33, 28, 20, .05), 0 18px 44px -20px rgba(33, 28, 20, .28);
-      --btn-bg: linear-gradient(135deg, #2B2720 0%, #100E0B 100%);
-      --btn-fg: #F9F4E8;
-      --logo-bg: linear-gradient(135deg, #2E2A23 0%, #0A0908 100%);
-      --logo-fg: #F5EFE2;
-      --track: #E4DCCA;
+      --bg: #F3F5FA;
+      --surface: #FFFFFF;
+      --surface-2: #F5F6FB;
+      --surface-3: #EBEEF7;
+      --line: #E3E7F0;
+      --line-2: #D0D7E6;
+
+      /* every text value clears WCAG AA (4.5:1) on --surface */
+      --ink: #161F38;
+      --ink-2: #4A5670;
+      --ink-3: #5F6C86;
+
+      --accent: #5449D8;
+      --accent-2: #6E63E6;
+      --accent-soft: #F0EFFF;
+      --accent-line: #D9D5FB;
+      --accent-ink: #4035B0;
+      --on-accent: #FFFFFF;
+      --ring: 0 0 0 3px rgba(90, 80, 220, .18);
+
+      --ok: #256B4E;
+      --ok-soft: #E8F5EF;
+      --err: #A63A2F;
+      --err-soft: #FCEFEC;
+      --err-line: #F0CFC9;
+
+      --btn-bg: linear-gradient(130deg, #6458E9 0%, #4436C0 100%);
+      --btn-fg: #FFFFFF;
+      --logo-bg: linear-gradient(135deg, #746AF4, #4936C8);
+      --logo-fg: #FFFFFF;
+
+      --track: #D5DAE8;
       --knob: #FFFFFF;
-      --track-on: #171512;
-      --knob-on: #FFFDF8;
-      --chip-ring: rgba(23, 21, 18, .16);
+      --track-on: #5449D8;
+      --knob-on: #FFFFFF;
+      --chip-ring: rgba(22, 31, 56, .14);
+
+      --shadow-card: 0 1px 2px rgba(20, 30, 60, .05), 0 16px 40px -32px rgba(20, 30, 60, .28);
+      --shadow-float: 0 1px 2px rgba(20, 30, 60, .06), 0 22px 48px -28px rgba(20, 30, 60, .34);
+      --radius: 12px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0B0A08;
-        --surface: #14120E;
-        --surface-2: #1B1813;
-        --surface-3: #221E17;
-        --line: #27231B;
-        --line-2: #352F24;
-        --ink: #F6F0E3;
-        --ink-2: #B4AA96;
-        --ink-3: #877D6C;
-        --accent: #F6F0E3;
-        --accent-2: #C3B8A4;
-        --accent-soft: #221E16;
-        --accent-ink: #EFE5D3;
-        --ring: 0 0 0 3px rgba(246, 240, 227, .12);
-        --ok: #A5C294;
-        --ok-soft: #1B2317;
-        --err: #F0A197;
-        --err-soft: #2A1714;
-        --shadow-card: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -24px rgba(0, 0, 0, .75);
-        --shadow-float: 0 1px 2px rgba(0, 0, 0, .4), 0 24px 60px -24px rgba(0, 0, 0, .8);
-        --btn-bg: linear-gradient(135deg, #F7F1E5 0%, #E5DAC6 100%);
-        --btn-fg: #171512;
-        --logo-bg: linear-gradient(135deg, #F7F1E5 0%, #E5DAC6 100%);
-        --logo-fg: #14120E;
-        --track: #2B2620;
-        --knob: #F6F0E3;
-        --track-on: #F6F0E3;
-        --knob-on: #14120E;
-        --chip-ring: rgba(246, 240, 227, .28);
+        --bg: #0C1020;
+        --surface: #141A2B;
+        --surface-2: #1C2439;
+        --surface-3: #27314B;
+        --line: #2A3450;
+        --line-2: #3A4566;
+        --ink: #EEF2FF;
+        --ink-2: #B7C1D8;
+        --ink-3: #93A1BF;
+        --accent: #8B80F5;
+        --accent-2: #A79DFF;
+        --accent-soft: #272A4E;
+        --accent-line: #403C72;
+        --accent-ink: #C9C3FF;
+        --ring: 0 0 0 3px rgba(167, 154, 255, .25);
+        --ok: #6FD3A4;
+        --ok-soft: #17332A;
+        --err: #F2A79C;
+        --err-soft: #33201C;
+        --err-line: #5A332C;
+        --btn-bg: linear-gradient(130deg, #6254DF 0%, #4B3BB9 100%);
+        --btn-fg: #FFFFFF;
+        --track: #333E5C;
+        --knob: #EEF2FF;
+        --track-on: #8B80F5;
+        --knob-on: #141A2B;
+        --chip-ring: rgba(255, 255, 255, .22);
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 44px -32px rgba(0, 0, 0, .7);
+        --shadow-float: 0 1px 2px rgba(0, 0, 0, .45), 0 24px 56px -30px rgba(0, 0, 0, .8);
       }
     }
 
+    /* ============================================================== base */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-text-size-adjust: 100%; }
     body {
-      min-height: 100vh; padding: 40px 20px 72px;
+      min-height: 100vh; padding: 36px 20px 96px;
       background:
-        radial-gradient(900px 420px at 18% -8%, rgba(176, 160, 128, .16), transparent 62%),
-        radial-gradient(720px 380px at 96% 0%, rgba(120, 108, 88, .10), transparent 62%),
+        radial-gradient(900px 460px at 12% -14%, rgba(107, 92, 240, .12), transparent 65%),
         var(--bg);
       color: var(--ink);
       font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      font-size: 14px;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+      font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
     }
+    :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .shell { width: 100%; max-width: 760px; margin: 0 auto; }
+    .shell { width: 100%; max-width: 1000px; margin: 0 auto; }
 
-    /* ---------------------------------------------------------- top bar */
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    /* ============================================================ topbar */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
     .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
     .logo {
       width: 44px; height: 44px; flex: none; border-radius: 13px; color: var(--logo-fg);
-      background: var(--logo-bg);
-      display: grid; place-items: center; position: relative;
-      box-shadow: 0 1px 0 rgba(255, 255, 255, .20) inset, 0 10px 20px -10px rgba(17, 15, 11, .55);
+      background: var(--logo-bg); display: grid; place-items: center; position: relative;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .26) inset, 0 10px 20px -10px rgba(73, 54, 200, .75);
     }
     .logo::after {
       content: ''; position: absolute; inset: 0; border-radius: 13px; pointer-events: none;
@@ -103,46 +114,65 @@
     }
     .logo svg { width: 22px; height: 22px; position: relative; }
     .brand-copy { min-width: 0; }
-    .brand-copy h1 { font-size: 18px; font-weight: 680; letter-spacing: -.02em; line-height: 1.2; }
-    .brand-copy p { margin-top: 3px; font-size: 12.5px; color: var(--ink-3); }
+    .brand-copy h1 { font-size: 21px; font-weight: 760; letter-spacing: -.035em; line-height: 1.2; }
+    .brand-copy p { margin-top: 3px; font-size: 13px; color: var(--ink-3); }
     .topbar-meta { display: flex; align-items: center; gap: 8px; flex: none; }
     .pill, .version {
       display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
-      border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: .01em;
+      border-radius: 99px; font-size: 11.5px; font-weight: 600;
     }
-    .pill { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
-    .version { background: var(--accent-soft); color: var(--accent-ink); }
+    .pill { background: var(--accent-soft); color: var(--accent-ink); }
+    .version { background: var(--surface-3); color: var(--ink-2); }
 
-    /* ------------------------------------------------------------ cards */
+    /* ============================================================ layout */
+    .layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .sidenav {
+      position: sticky; top: 24px; display: flex; flex-direction: column; gap: 4px;
+      padding: 6px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; border: 0; border-radius: 11px; background: transparent;
+      color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; text-align: left;
+      cursor: pointer; transition: background .15s, color .15s;
+    }
+    .nav-item svg { width: 16px; height: 16px; flex: none; color: var(--ink-3); transition: color .15s; }
+    .nav-item:hover { background: var(--surface-2); color: var(--ink); }
+    .nav-item.on { background: var(--accent-soft); color: var(--accent-ink); }
+    .nav-item.on svg { color: var(--accent-ink); }
+    .nav-hint { padding: 8px 12px 4px; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+
+    .content { min-width: 0; }
+    .panel[hidden] { display: none; }
+
+    /* ============================================================= cards */
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
-      padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow-card);
-      transition: border-color .15s ease;
+      padding: 24px; box-shadow: var(--shadow-card);
     }
-    .card:hover { border-color: var(--line-2); }
-    .card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+    .card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
     .card-icon {
-      width: 34px; height: 34px; flex: none; border-radius: 10px;
+      width: 36px; height: 36px; flex: none; border-radius: 11px;
       display: grid; place-items: center; color: var(--accent-ink);
-      background: linear-gradient(150deg, var(--accent-soft), var(--surface-2));
-      border: 1px solid var(--line);
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
     }
-    .card-icon svg { width: 17px; height: 17px; }
-    .card-title h2 { font-size: 14px; font-weight: 650; letter-spacing: -.005em; }
-    .card-title p { margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+    .card-icon svg { width: 18px; height: 18px; }
+    .card-title h2 { font-size: 17px; font-weight: 720; letter-spacing: -.02em; }
+    .card-title p { margin-top: 4px; font-size: 13px; line-height: 1.55; color: var(--ink-3); }
 
-    /* --------------------------------------------------------- providers */
-    .prov-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    /* ========================================================= providers */
+    .prov-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
     .prov-tab {
-      display: flex; align-items: flex-start; gap: 10px; text-align: left;
-      padding: 13px 14px; border: 1px solid var(--line-2); border-radius: 13px;
-      background: var(--surface); cursor: pointer; font: inherit;
-      transition: border-color .15s, background .15s, box-shadow .15s, transform .12s;
+      display: flex; align-items: flex-start; gap: 11px; text-align: left;
+      padding: 14px 15px; border: 1px solid var(--line-2); border-radius: 14px;
+      background: var(--surface); cursor: pointer; font: inherit; color: var(--ink);
+      transition: border-color .15s, background .15s, box-shadow .15s;
     }
-    .prov-tab:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+    .prov-tab:hover { border-color: var(--accent-2); }
     .prov-tab.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
     .radio {
-      width: 16px; height: 16px; flex: none; margin-top: 2px; border-radius: 50%;
+      width: 17px; height: 17px; flex: none; margin-top: 2px; border-radius: 50%;
       border: 1.5px solid var(--line-2); background: var(--surface); position: relative;
       transition: border-color .15s;
     }
@@ -153,116 +183,116 @@
     .prov-tab.on .radio { border-color: var(--accent); }
     .prov-tab.on .radio::after { transform: scale(1); }
     .prov-copy { min-width: 0; }
-    .prov-copy strong { display: block; font-size: 12.5px; font-weight: 650; color: var(--ink); }
-    .prov-copy span { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--ink-3); }
+    .prov-copy strong { display: block; font-size: 13.5px; font-weight: 680; color: var(--ink); }
+    .prov-copy span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--ink-3); }
 
-    .prov-body { display: flex; flex-direction: column; gap: 16px; }
+    .prov-body { display: flex; flex-direction: column; gap: 18px; }
 
-    /* ------------------------------------------------------------ fields */
+    /* ============================================================= fields */
     .field { display: flex; flex-direction: column; gap: 7px; }
     .label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    label { font-size: 11.5px; font-weight: 600; color: var(--ink-2); letter-spacing: .005em; }
-    .link { font-size: 11.5px; font-weight: 600; color: var(--accent-ink); text-decoration: none; white-space: nowrap; }
+    label, .field-label { font-size: 12px; font-weight: 650; color: var(--ink-2); letter-spacing: .005em; }
+    .link { display: inline-flex; align-items: center; min-height: 24px; font-size: 12px; font-weight: 600; color: var(--accent-ink); text-decoration: none; white-space: nowrap; }
     .link:hover { text-decoration: underline; }
-    .hint { font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+    .hint { font-size: 12px; line-height: 1.6; color: var(--ink-3); }
     .hint a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
     .hint a:hover { text-decoration: underline; }
     code {
       padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line);
-      background: var(--surface-2); font-size: 11px; color: var(--ink-2);
+      background: var(--surface-2); font-size: 11.5px; color: var(--ink-2);
     }
 
     .input-group { display: flex; gap: 8px; align-items: stretch; }
     .input-group > * { min-width: 0; }
     .input-group input, .input-group select { flex: 1; }
     .input-wrap { position: relative; flex: 1; min-width: 0; }
-    .input-wrap input { width: 100%; padding-right: 40px; }
+    .input-wrap input { width: 100%; padding-right: 42px; }
 
     input[type="text"], input[type="password"], select {
-      width: 100%; height: 40px; padding: 0 12px;
-      border: 1px solid var(--line-2); border-radius: 10px;
+      width: 100%; height: 42px; padding: 0 13px;
+      border: 1px solid var(--line-2); border-radius: 11px;
       background: var(--surface-2); color: var(--ink);
-      font: inherit; font-size: 13px; outline: none;
+      font: inherit; font-size: 13.5px; outline: none;
       transition: border-color .15s, box-shadow .15s, background .15s;
     }
-    input:hover, select:hover { border-color: #D2C7B3; }
+    input:hover, select:hover { border-color: var(--accent-2); }
     input:focus, select:focus { border-color: var(--accent); background: var(--surface); box-shadow: var(--ring); }
     input::placeholder { color: var(--ink-3); }
     select {
-      appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 32px;
-      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238C89A0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 11px center;
+      appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 34px;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7791' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
     }
 
     .eye {
       position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
-      width: 30px; height: 30px; border: none; border-radius: 8px;
+      width: 32px; height: 32px; border: none; border-radius: 9px;
       background: transparent; color: var(--ink-3); cursor: pointer;
       display: grid; place-items: center; transition: background .15s, color .15s;
     }
-    .eye:hover { background: var(--surface-3); color: var(--ink-2); }
-    .eye svg { width: 15px; height: 15px; }
+    .eye:hover { background: var(--surface-3); color: var(--ink); }
+    .eye svg { width: 16px; height: 16px; }
     .eye .i-off { display: none; }
     .eye[aria-pressed="true"] .i-on { display: none; }
     .eye[aria-pressed="true"] .i-off { display: block; }
 
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
     .preset {
-      padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 99px;
-      background: var(--surface); color: var(--ink-2); font: inherit; font-size: 11px;
+      height: 30px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 99px;
+      background: var(--surface); color: var(--ink-2); font: inherit; font-size: 12px;
       cursor: pointer; transition: border-color .15s, color .15s, background .15s;
     }
-    .preset:hover { border-color: var(--accent-2); color: var(--accent-ink); background: var(--accent-soft); }
+    .preset:hover { border-color: var(--accent-line); color: var(--accent-ink); background: var(--accent-soft); }
 
-    /* ----------------------------------------------------------- buttons */
+    /* ============================================================ buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent;
-      font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      height: 42px; padding: 0 18px; border-radius: 11px; border: 1px solid transparent;
+      font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; white-space: nowrap;
       transition: background .15s, border-color .15s, color .15s, filter .15s, transform .12s;
     }
     .btn:disabled { opacity: .55; cursor: default; }
     .btn-primary {
       background: var(--btn-bg); color: var(--btn-fg);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, .14) inset, 0 10px 20px -10px rgba(17, 15, 11, .5);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 12px 22px -14px rgba(69, 54, 177, .85);
     }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-primary:active:not(:disabled) { transform: translateY(.5px) scale(.997); }
     .btn-ghost { background: var(--surface); border-color: var(--line-2); color: var(--ink-2); }
-    .btn-ghost:hover:not(:disabled) { background: var(--surface-2); border-color: #D2C7B3; }
-    .btn-sm { height: 34px; padding: 0 12px; font-size: 11.5px; border-radius: 9px; }
-    .actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent-line); color: var(--accent-ink); }
+    .btn-sm { height: 36px; padding: 0 13px; font-size: 12.5px; border-radius: 10px; }
+    .actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 
-    /* ----------------------------------------------------------- toggles */
-    .toggle-row { display: flex; align-items: center; gap: 18px; padding: 13px 0; }
+    /* ============================================================ toggles */
+    .toggle-row { display: flex; align-items: center; gap: 18px; padding: 14px 0; }
     .toggle-row + .toggle-row { border-top: 1px solid var(--line); }
     .toggle-row:first-of-type { padding-top: 2px; }
     .toggle-copy { flex: 1; min-width: 0; }
-    .toggle-title { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); }
-    .toggle-copy p { margin-top: 3px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+    .toggle-title { display: block; font-size: 13.5px; font-weight: 650; color: var(--ink); }
+    .toggle-copy p { margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
     .switch { position: relative; flex: none; display: inline-flex; }
     .switch input {
       position: absolute; inset: 0; width: 100%; height: 100%;
       margin: 0; opacity: 0; cursor: pointer; z-index: 1;
     }
     .switch .track {
-      width: 40px; height: 23px; border-radius: 99px; display: block; position: relative;
-      background: var(--track); box-shadow: inset 0 1px 2px rgba(17, 15, 11, .10);
+      width: 44px; height: 25px; border-radius: 99px; display: block; position: relative;
+      background: var(--track); box-shadow: inset 0 1px 2px rgba(17, 15, 11, .12);
       transition: background .18s ease;
     }
     .switch .track::after {
-      content: ''; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px;
-      border-radius: 50%; background: var(--knob); box-shadow: 0 1px 3px rgba(17, 15, 11, .25);
+      content: ''; position: absolute; top: 2px; left: 2px; width: 21px; height: 21px;
+      border-radius: 50%; background: var(--knob); box-shadow: 0 1px 3px rgba(17, 15, 11, .28);
       transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .18s;
     }
     .switch input:checked + .track { background: var(--track-on); }
-    .switch input:checked + .track::after { background: var(--knob-on); transform: translateX(17px); }
+    .switch input:checked + .track::after { background: var(--knob-on); transform: translateX(19px); }
     .switch input:focus-visible + .track { box-shadow: var(--ring); }
 
-    /* --------------------------------------------------------- bubble size */
-    .size-row { display: flex; align-items: center; gap: 16px; padding: 16px 0 2px; border-top: 1px solid var(--line); }
+    /* ======================================================= bubble size */
+    .size-row { display: flex; align-items: center; gap: 18px; padding: 18px 0 2px; border-top: 1px solid var(--line); }
     .size-preview {
-      width: 78px; height: 78px; flex: none; display: grid; place-items: center;
+      width: 84px; height: 84px; flex: none; display: grid; place-items: center;
       border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line);
     }
     .size-bubble {
@@ -273,11 +303,11 @@
     }
     .size-bubble svg { width: 23px; height: 23px; transition: width .15s ease, height .15s ease; }
     .size-control { flex: 1; min-width: 0; }
-    .size-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .size-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     .size-value {
-      padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line);
+      padding: 3px 10px; border-radius: 99px; border: 1px solid var(--accent-line);
       background: var(--accent-soft); color: var(--accent-ink);
-      font: inherit; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums;
+      font: inherit; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums;
     }
     input[type="range"] {
       -webkit-appearance: none; appearance: none; display: block; width: 100%;
@@ -288,7 +318,7 @@
       outline: none; cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
       background: var(--surface); border: 2px solid var(--accent);
       box-shadow: 0 1px 4px rgba(17, 15, 11, .3); cursor: grab;
       transition: transform .12s ease, box-shadow .15s ease;
@@ -297,117 +327,98 @@
     input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(.96); }
     input[type="range"]:focus-visible { box-shadow: var(--ring); }
     input[type="range"]::-moz-range-thumb {
-      width: 16px; height: 16px; border-radius: 50%;
+      width: 18px; height: 18px; border-radius: 50%;
       background: var(--surface); border: 2px solid var(--accent);
       box-shadow: 0 1px 4px rgba(17, 15, 11, .3);
     }
-    .size-scale { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10.5px; color: var(--ink-3); }
+    .size-scale { display: flex; justify-content: space-between; margin-top: 9px; font-size: 11.5px; color: var(--ink-3); }
 
-    /* ----------------------------------------------------------- swatches */
-    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px; }
+    /* =========================================================== swatches */
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
     .swatch {
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      padding: 12px 8px; border: 1px solid var(--line-2); border-radius: 14px;
-      background: var(--surface); cursor: pointer; font: inherit;
-      transition: border-color .15s, background .15s, transform .12s, box-shadow .15s;
+      display: flex; flex-direction: column; align-items: center; gap: 9px;
+      padding: 14px 8px; border: 1px solid var(--line-2); border-radius: 14px;
+      background: var(--surface); cursor: pointer; font: inherit; color: var(--ink);
+      transition: border-color .15s, background .15s, box-shadow .15s;
     }
-    .swatch:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+    .swatch:hover { border-color: var(--accent-2); }
     .swatch.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
     .swatch .chip {
-      width: 34px; height: 34px; border-radius: 50%; position: relative;
+      width: 36px; height: 36px; border-radius: 50%; position: relative;
       box-shadow: inset 0 0 0 1px var(--chip-ring), 0 6px 12px -6px rgba(17, 15, 11, .4);
     }
     .swatch .chip::after {
       content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
       background: radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 60%);
     }
-    .swatch span { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+    .swatch span { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
     .swatch.on span { color: var(--accent-ink); }
 
-    /* ----------------------------------------------------------- statuses */
+    /* =========================================================== statuses */
     .status-row { display: flex; align-items: center; min-height: 0; }
     .status {
-      display: none; align-items: center; gap: 6px; padding: 4px 9px;
-      border-radius: 7px; font-size: 11.5px; font-weight: 600; line-height: 1.4;
+      display: none; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 1.4;
     }
     .status:not(:empty) { display: inline-flex; }
     .status.ok { color: var(--ok); background: var(--ok-soft); }
     .status.err { color: var(--err); background: var(--err-soft); }
     .status.busy { color: var(--ink-2); background: var(--surface-2); }
 
-    /* ------------------------------------------------------------ layout */
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    /* ============================================================== grid */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-    /* ----------------------------------------------------------- savebar */
+    /* ============================================================ savebar */
     .savebar {
       position: sticky; bottom: 16px; z-index: 5;
       display: flex; align-items: center; gap: 12px;
-      margin-top: 20px; padding: 11px 12px 11px 16px;
-      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      margin-top: 24px; padding: 11px 12px 11px 18px;
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
       -webkit-backdrop-filter: blur(16px) saturate(140%);
       backdrop-filter: blur(16px) saturate(140%);
       border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-float);
     }
-    .savebar-hint { margin-right: auto; font-size: 11.5px; color: var(--ink-3); }
+    .savebar-hint { margin-right: auto; font-size: 12.5px; color: var(--ink-3); }
+    .savebar-hint.is-dirty { color: var(--accent-ink); font-weight: 600; }
     #saveNote {
       display: inline-flex; align-items: center; gap: 5px;
       max-width: 0; overflow: hidden; white-space: nowrap;
-      font-size: 11.5px; font-weight: 600; color: var(--ok);
+      font-size: 12.5px; font-weight: 650; color: var(--ok);
       opacity: 0; transition: opacity .25s, max-width .25s ease;
     }
-    #saveNote.show { max-width: 80px; opacity: 1; }
+    #saveNote.show { max-width: 120px; opacity: 1; }
 
-    .note { margin-top: 24px; text-align: center; font-size: 11.5px; line-height: 1.9; color: var(--ink-3); }
-
-    /* ------------------------------------------------------------ a11y */
-    button:focus-visible, a:focus-visible {
-      outline: 2px solid var(--accent-2); outline-offset: 2px;
+    .note { margin-top: 26px; text-align: center; font-size: 12px; line-height: 1.9; color: var(--ink-3); }
+    .note a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+    .note a:hover { text-decoration: underline; }
+    .note kbd {
+      padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-2);
+      background: var(--surface); font: inherit; font-size: 11.5px; color: var(--ink-2);
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+
+    /* ========================================================== responsive */
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 16px; }
+      .sidenav {
+        position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none;
+        border-radius: 14px;
+      }
+      .sidenav::-webkit-scrollbar { display: none; }
+      .nav-item { flex: 0 0 auto; width: auto; }
+      .nav-hint { display: none; }
     }
     @media (max-width: 620px) {
-      body { padding: 24px 14px 56px; }
+      body { padding: 24px 14px 80px; }
       .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
       .prov-tabs, .grid2 { grid-template-columns: 1fr; }
       .card { padding: 18px; border-radius: 17px; }
-      .savebar-hint { display: none; }
       .input-group { flex-wrap: wrap; }
       .savebar { position: static; }
+      .savebar-hint { display: none; }
     }
-
-    /* Studio v2 — intentional, restrained editorial design */
-    :root { --bg:#F3F5FA; --surface:#FFFFFF; --surface-2:#F7F8FC; --surface-3:#ECEFF8;
-      --line:#E5E8F0; --line-2:#D6DCEB; --ink:#17223A; --ink-2:#4D5971;
-      --ink-3:#77839B; --accent:#4F46E5; --accent-2:#625CE2; --accent-soft:#EFF0FF;
-      --accent-ink:#4338CA; --ring:0 0 0 3px rgba(79,70,229,.12);
-      --btn-bg:linear-gradient(125deg,#5C55EA,#3E35C4); --btn-fg:#FFF;
-      --logo-bg:linear-gradient(135deg,#746AF4,#4936C8); --logo-fg:#FFF;
-      --track-on:#5C55EA; --shadow-card:0 12px 36px -30px rgba(26,37,75,.20);
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-    @media (prefers-color-scheme:dark) {
-      :root { --bg:#0C1020; --surface:#151B2D; --surface-2:#1C243A; --surface-3:#222C45;
-       --line:#2A3550; --line-2:#364362; --ink:#F2F5FE; --ink-2:#BDC7DD;
-       --ink-3:#95A2C0; --accent:#A9A2FF; --accent-2:#B5AEFF; --accent-soft:#27284D;
-       --accent-ink:#C5C0FF; --btn-bg:linear-gradient(125deg,#6254DF,#4B3BB9);
-       --btn-fg:#FFF; --logo-bg:linear-gradient(135deg,#746AF4,#4936C8); --logo-fg:#FFF;
-       --track-on:#8F84FF; --shadow-card:0 10px 28px -23px rgba(0,0,0,.65); }
-    }
-    body { background:radial-gradient(900px 480px at 12% -14%,rgba(107,92,240,.13),transparent 65%),var(--bg); }
-    .shell { max-width:820px; }
-    .topbar { padding:0 4px; margin-bottom:26px; }
-    .brand-copy h1 { font-size:21px; letter-spacing:-.035em; font-weight:760; }
-    .brand-copy p { font-size:13px; }
-    .card { border-radius:22px; padding:26px; }
-    .card-title h2 { font-size:16px; }
-    .card-icon { color:var(--accent-ink); border-radius:12px; }
-    .prov-tab { border-radius:14px; }
-    .prov-tab.on { box-shadow:0 0 0 2px rgba(100,90,244,.10); }
-    .pill { color:var(--accent-ink); background:var(--accent-soft); border-color:transparent; }
-    .version { background:var(--surface-3); color:var(--ink-2); }
-    .savebar { border-radius:18px; }
-    .btn-primary { border-radius:11px; }
-    
   </style>
 </head>
 <body>
@@ -424,233 +435,254 @@
       </div>
       <div class="topbar-meta">
         <span class="pill">Settings</span>
-        <span class="version">v2.2.0</span>
+        <span class="version">v2.2.1</span>
       </div>
     </header>
 
-    <main>
-      <!-- ===================== Provider ===================== -->
-      <section class="card">
-        <div class="card-head">
-          <div class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          </div>
-          <div class="card-title">
-            <h2>AI provider</h2>
-            <p>Private-by-default settings for your chosen AI provider.</p>
-          </div>
-        </div>
+    <div class="layout">
+      <nav class="sidenav" role="tablist" aria-label="Settings sections">
+        <button class="nav-item on" type="button" role="tab" aria-selected="true" data-sec="provider">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          AI provider
+        </button>
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-sec="languages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          Languages
+        </button>
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-sec="bubble">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
+          Bubble &amp; context
+        </button>
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-sec="appearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 5-5 5h-1.5a2.5 2.5 0 0 0-2 4 2.5 2.5 0 0 1-1.5 1Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+          Appearance
+        </button>
+        <p class="nav-hint">Changes apply after you save. API keys never leave this device.</p>
+      </nav>
 
-        <div class="prov-tabs" role="group" aria-label="AI provider">
-          <button class="prov-tab on" id="tabGemini" data-prov="gemini" type="button">
-            <span class="radio" aria-hidden="true"></span>
-            <span class="prov-copy">
-              <strong>Google Gemini</strong>
-              <span>Default · free key from AI Studio</span>
-            </span>
-          </button>
-          <button class="prov-tab" id="tabOpenai" data-prov="openai" type="button">
-            <span class="radio" aria-hidden="true"></span>
-            <span class="prov-copy">
-              <strong>OpenAI-compatible</strong>
-              <span>OpenAI · OpenRouter · Groq · local models</span>
-            </span>
-          </button>
-        </div>
-
-        <!-- Gemini -->
-        <div id="geminiSection" class="prov-body">
-          <div class="field">
-            <div class="label-row">
-              <label for="apiKey">Gemini API key</label>
-              <a class="link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Get a free key ↗</a>
+      <main class="content">
+        <!-- ===================== Provider ===================== -->
+        <section class="card panel" role="tabpanel" data-panel="provider">
+          <div class="card-head">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
             </div>
-            <div class="input-group">
-              <div class="input-wrap">
-                <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off" spellcheck="false" />
-                <button class="eye" type="button" data-for="apiKey" aria-label="Show API key" aria-pressed="false">
-                  <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                  <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7C3.9 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1"/><path d="M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-                </button>
+            <div class="card-title">
+              <h2>AI provider</h2>
+              <p>Choose the model that powers every writing tool. Keys stay on this device.</p>
+            </div>
+          </div>
+
+          <div class="prov-tabs" role="group" aria-label="AI provider">
+            <button class="prov-tab on" id="tabGemini" data-prov="gemini" type="button" aria-pressed="true">
+              <span class="radio" aria-hidden="true"></span>
+              <span class="prov-copy">
+                <strong>Google Gemini</strong>
+                <span>Default · free key from AI Studio</span>
+              </span>
+            </button>
+            <button class="prov-tab" id="tabOpenai" data-prov="openai" type="button" aria-pressed="false">
+              <span class="radio" aria-hidden="true"></span>
+              <span class="prov-copy">
+                <strong>OpenAI-compatible</strong>
+                <span>OpenAI · OpenRouter · Groq · local models</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Gemini -->
+          <div id="geminiSection" class="prov-body">
+            <div class="field">
+              <div class="label-row">
+                <label for="apiKey">Gemini API key</label>
+                <a class="link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Get a free key ↗</a>
               </div>
-              <button class="btn btn-ghost" id="testGeminiBtn" type="button">Test key</button>
-            </div>
-            <p class="hint">Stored locally on this device (not synced) and sent directly to Google when you run an action.</p>
-          </div>
-
-          <div class="field">
-            <label for="model">Model · writing tools</label>
-            <div class="input-group">
-              <select id="model"><option value="">Default (gemini-3.8-flash)</option></select>
-              <button class="btn btn-ghost btn-sm" id="fetchGeminiBtn" type="button" title="Fetch the model list from Google">Fetch models</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="coachModel">Model · writing coach</label>
-            <div class="input-group">
-              <select id="coachModel"><option value="">Default (gemini-3.8-flash)</option></select>
-            </div>
-            <p class="hint">Leave empty for the current stable Flash model; choose a different model for deeper coaching if available.</p>
-          </div>
-
-          <div class="status-row"><span class="status" id="geminiStatus"></span></div>
-        </div>
-
-        <!-- OpenAI-compatible -->
-        <div id="openaiSection" class="prov-body" style="display:none;">
-          <div class="field">
-            <label for="openaiBaseUrl">Base URL</label>
-            <input type="text" id="openaiBaseUrl" placeholder="https://api.openai.com/v1" spellcheck="false" />
-            <div class="presets">
-              <button class="preset" data-url="https://api.openai.com/v1" type="button">OpenAI</button>
-              <button class="preset" data-url="https://openrouter.ai/api/v1" type="button">OpenRouter</button>
-              <button class="preset" data-url="https://api.groq.com/openai/v1" type="button">Groq</button>
-              <button class="preset" data-url="https://api.together.xyz/v1" type="button">Together</button>
-              <button class="preset" data-url="http://localhost:11434/v1" type="button">Ollama (local)</button>
-              <button class="preset" data-url="http://localhost:1234/v1" type="button">LM Studio (local)</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="openaiApiKey">API key</label>
-            <div class="input-group">
-              <div class="input-wrap">
-                <input type="password" id="openaiApiKey" placeholder="sk-… / ollama" autocomplete="off" spellcheck="false" />
-                <button class="eye" type="button" data-for="openaiApiKey" aria-label="Show API key" aria-pressed="false">
-                  <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                  <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7C3.9 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1"/><path d="M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-                </button>
+              <div class="input-group">
+                <div class="input-wrap">
+                  <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off" spellcheck="false" />
+                  <button class="eye" type="button" data-for="apiKey" aria-label="Show API key" aria-pressed="false">
+                    <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7C3.9 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1"/><path d="M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                  </button>
+                </div>
+                <button class="btn btn-ghost" id="testGeminiBtn" type="button">Test key</button>
               </div>
-              <button class="btn btn-ghost" id="testOpenaiBtn" type="button">Test key</button>
+              <p class="hint">Stored locally on this device (not synced) and sent directly to Google when you run an action.</p>
             </div>
-            <p class="hint">Stored locally and sent only to the configured API host. Local servers accept any value — try <code>ollama</code>.</p>
-          </div>
 
-          <div class="field">
-            <label for="openaiModel">Model · writing tools</label>
-            <div class="input-group">
-              <select id="openaiModel"><option value="">— fetch models —</option></select>
-              <button class="btn btn-ghost btn-sm" id="fetchOpenaiBtn" type="button" title="Fetch the model list from the provider">Fetch models</button>
+            <div class="field">
+              <label for="model">Model · writing tools</label>
+              <div class="input-group">
+                <select id="model"><option value="">Default (gemini-3.8-flash)</option></select>
+                <button class="btn btn-ghost btn-sm" id="fetchGeminiBtn" type="button" title="Fetch the model list from Google">Fetch models</button>
+              </div>
             </div>
-          </div>
 
-          <div class="field">
-            <label for="openaiCoachModel">Model · writing coach <span style="font-weight:400;color:var(--ink-3);">(optional)</span></label>
-            <div class="input-group">
-              <select id="openaiCoachModel"><option value="">Same as above</option></select>
+            <div class="field">
+              <label for="coachModel">Model · writing coach</label>
+              <div class="input-group">
+                <select id="coachModel"><option value="">Default (gemini-3.8-flash)</option></select>
+              </div>
+              <p class="hint">Leave empty for the current stable Flash model; choose a different model for deeper coaching if available.</p>
             </div>
+
+            <div class="status-row"><span class="status" id="geminiStatus" role="status" aria-live="polite"></span></div>
           </div>
 
-          <div class="status-row"><span class="status" id="openaiStatus"></span></div>
-        </div>
-      </section>
+          <!-- OpenAI-compatible -->
+          <div id="openaiSection" class="prov-body" style="display:none;">
+            <div class="field">
+              <label for="openaiBaseUrl">Base URL</label>
+              <input type="text" id="openaiBaseUrl" placeholder="https://api.openai.com/v1" spellcheck="false" />
+              <div class="presets">
+                <button class="preset" data-url="https://api.openai.com/v1" type="button">OpenAI</button>
+                <button class="preset" data-url="https://openrouter.ai/api/v1" type="button">OpenRouter</button>
+                <button class="preset" data-url="https://api.groq.com/openai/v1" type="button">Groq</button>
+                <button class="preset" data-url="https://api.together.xyz/v1" type="button">Together</button>
+                <button class="preset" data-url="http://localhost:11434/v1" type="button">Ollama (local)</button>
+                <button class="preset" data-url="http://localhost:1234/v1" type="button">LM Studio (local)</button>
+              </div>
+            </div>
 
-      <!-- ===================== Languages ===================== -->
-      <section class="card">
-        <div class="card-head">
-          <div class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-          </div>
-          <div class="card-title">
-            <h2>Default languages</h2>
-            <p>The panel opens with this pair — swap it any time from the header.</p>
-          </div>
-        </div>
-        <div class="grid2">
-          <div class="field">
-            <label for="sourceLang">Translate from</label>
-            <select id="sourceLang"></select>
-          </div>
-          <div class="field">
-            <label for="targetLang">Translate to</label>
-            <select id="targetLang"></select>
-          </div>
-        </div>
-      </section>
+            <div class="field">
+              <label for="openaiApiKey">API key</label>
+              <div class="input-group">
+                <div class="input-wrap">
+                  <input type="password" id="openaiApiKey" placeholder="sk-… / ollama" autocomplete="off" spellcheck="false" />
+                  <button class="eye" type="button" data-for="openaiApiKey" aria-label="Show API key" aria-pressed="false">
+                    <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7C3.9 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1"/><path d="M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                  </button>
+                </div>
+                <button class="btn btn-ghost" id="testOpenaiBtn" type="button">Test key</button>
+              </div>
+              <p class="hint">Stored locally and sent only to the configured API host. Local servers accept any value — try <code>ollama</code>.</p>
+            </div>
 
-      <!-- ===================== Bubble ===================== -->
-      <section class="card">
-        <div class="card-head">
-          <div class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-          </div>
-          <div class="card-title">
-            <h2>Bubble &amp; context</h2>
-            <p>Control what appears on the page and how much the AI knows.</p>
-          </div>
-        </div>
+            <div class="field">
+              <label for="openaiModel">Model · writing tools</label>
+              <div class="input-group">
+                <select id="openaiModel"><option value="">— fetch models —</option></select>
+                <button class="btn btn-ghost btn-sm" id="fetchOpenaiBtn" type="button" title="Fetch the model list from the provider">Fetch models</button>
+              </div>
+            </div>
 
-        <div class="toggle-row">
-          <div class="toggle-copy">
-            <span class="toggle-title">Smart context</span>
-            <p>Optional: send page title, site and nearby text. Off by default for privacy.</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="smartContext" />
-            <span class="track" aria-hidden="true"></span>
-          </label>
-        </div>
+            <div class="field">
+              <label for="openaiCoachModel">Model · writing coach <span style="font-weight:400;color:var(--ink-3);">(optional)</span></label>
+              <div class="input-group">
+                <select id="openaiCoachModel"><option value="">Same as above</option></select>
+              </div>
+            </div>
 
-        <div class="toggle-row">
-          <div class="toggle-copy">
-            <span class="toggle-title">Show the floating bubble</span>
-            <p>When hidden, the toolbar icon still opens the panel on any tab.</p>
+            <div class="status-row"><span class="status" id="openaiStatus" role="status" aria-live="polite"></span></div>
           </div>
-          <label class="switch">
-            <input type="checkbox" id="showBubble" />
-            <span class="track" aria-hidden="true"></span>
-          </label>
-        </div>
+        </section>
 
-        <div class="size-row">
-          <div class="size-preview" aria-hidden="true">
-            <div class="size-bubble" id="sizePreview">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c.3 0 .57.2.65.49l1.5 5.06a2 2 0 0 0 1.35 1.35l5.06 1.5a.68.68 0 0 1 0 1.3l-5.06 1.5a2 2 0 0 0-1.35 1.35l-1.5 5.06a.68.68 0 0 1-1.3 0l-1.5-5.06a2 2 0 0 0-1.35-1.35l-5.06-1.5a.68.68 0 0 1 0-1.3l5.06-1.5a2 2 0 0 0 1.35-1.35l1.5-5.06a.68.68 0 0 1 .65-.49Z"/><path d="M18.5 16.2c.14 0 .27.09.31.23l.5 1.7c.07.25.27.45.52.52l1.7.5a.32.32 0 0 1 0 .62l-1.7.5a.8.8 0 0 0-.52.52l-.5 1.7a.32.32 0 0 1-.62 0l-.5-1.7a.8.8 0 0 0-.52-.52l-1.7-.5a.32.32 0 0 1 0-.62l1.7-.5a.8.8 0 0 0 .52-.52l.5-1.7a.32.32 0 0 1 .31-.23Z" opacity=".85"/></svg>
+        <!-- ===================== Languages ===================== -->
+        <section class="card panel" role="tabpanel" data-panel="languages" hidden>
+          <div class="card-head">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            </div>
+            <div class="card-title">
+              <h2>Default languages</h2>
+              <p>The panel opens with this pair — swap it any time from the Translate tool.</p>
             </div>
           </div>
-          <div class="size-control">
-            <div class="size-head">
-              <span class="toggle-title">Bubble size</span>
-              <output class="size-value" id="bubbleSizeValue" for="bubbleSize">48 px</output>
+          <div class="grid2">
+            <div class="field">
+              <label for="sourceLang">Translate from</label>
+              <select id="sourceLang"></select>
             </div>
-            <input type="range" id="bubbleSize" min="36" max="64" step="2" value="48" aria-label="Floating bubble size" />
-            <div class="size-scale"><span>Smaller</span><span>Larger</span></div>
+            <div class="field">
+              <label for="targetLang">Translate to</label>
+              <select id="targetLang"></select>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="actions">
-          <button class="btn btn-ghost btn-sm" id="resetPosBtn" type="button">Reset bubble position</button>
-        </div>
-      </section>
+        <!-- ===================== Bubble ===================== -->
+        <section class="card panel" role="tabpanel" data-panel="bubble" hidden>
+          <div class="card-head">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
+            </div>
+            <div class="card-title">
+              <h2>Bubble &amp; context</h2>
+              <p>Control what appears on the page and how much the AI is allowed to see.</p>
+            </div>
+          </div>
 
-      <!-- ===================== Icon theme ===================== -->
-      <section class="card">
-        <div class="card-head">
-          <div class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 5-5 5h-1.5a2.5 2.5 0 0 0-2 4 2.5 2.5 0 0 1-1.5 1Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <span class="toggle-title" id="smartContextLabel">Smart context</span>
+              <p>Optional: send page title, site and nearby text. Off by default for privacy.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="smartContext" aria-labelledby="smartContextLabel" />
+              <span class="track" aria-hidden="true"></span>
+            </label>
           </div>
-          <div class="card-title">
-            <h2>Icon &amp; bubble color</h2>
-            <p>Recolors the toolbar icon, the in-page bubble and the panel mark.</p>
+
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <span class="toggle-title" id="showBubbleLabel">Show the floating bubble</span>
+              <p>When hidden, the toolbar icon still opens the panel on any tab.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showBubble" aria-labelledby="showBubbleLabel" />
+              <span class="track" aria-hidden="true"></span>
+            </label>
           </div>
-        </div>
-        <div class="swatches" id="swatches"></div>
-        <p class="hint" style="margin-top:12px;">Changes apply on your next save.</p>
-      </section>
-    </main>
+
+          <div class="size-row">
+            <div class="size-preview" aria-hidden="true">
+              <div class="size-bubble" id="sizePreview">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c.3 0 .57.2.65.49l1.5 5.06a2 2 0 0 0 1.35 1.35l5.06 1.5a.68.68 0 0 1 0 1.3l-5.06 1.5a2 2 0 0 0-1.35 1.35l-1.5 5.06a.68.68 0 0 1-1.3 0l-1.5-5.06a2 2 0 0 0-1.35-1.35l-5.06-1.5a.68.68 0 0 1 0-1.3l5.06-1.5a2 2 0 0 0 1.35-1.35l1.5-5.06a.68.68 0 0 1 .65-.49Z"/><path d="M18.5 16.2c.14 0 .27.09.31.23l.5 1.7c.07.25.27.45.52.52l1.7.5a.32.32 0 0 1 0 .62l-1.7.5a.8.8 0 0 0-.52.52l-.5 1.7a.32.32 0 0 1-.62 0l-.5-1.7a.8.8 0 0 0-.52-.52l-1.7-.5a.32.32 0 0 1 0-.62l1.7-.5a.8.8 0 0 0 .52-.52l.5-1.7a.32.32 0 0 1 .31-.23Z" opacity=".85"/></svg>
+              </div>
+            </div>
+            <div class="size-control">
+              <div class="size-head">
+                <span class="toggle-title" id="bubbleSizeLabel">Bubble size</span>
+                <output class="size-value" id="bubbleSizeValue" for="bubbleSize">48 px</output>
+              </div>
+              <input type="range" id="bubbleSize" min="36" max="64" step="2" value="48" aria-labelledby="bubbleSizeLabel" />
+              <div class="size-scale"><span>Smaller</span><span>Larger</span></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-ghost btn-sm" id="resetPosBtn" type="button">Reset bubble position</button>
+          </div>
+        </section>
+
+        <!-- ===================== Appearance ===================== -->
+        <section class="card panel" role="tabpanel" data-panel="appearance" hidden>
+          <div class="card-head">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 5-5 5h-1.5a2.5 2.5 0 0 0-2 4 2.5 2.5 0 0 1-1.5 1Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div class="card-title">
+              <h2>Appearance</h2>
+              <p>Recolors the toolbar icon, the in-page bubble and the panel mark.</p>
+            </div>
+          </div>
+          <div class="swatches" id="swatches" role="group" aria-label="Icon and bubble color"></div>
+          <p class="hint" style="margin-top:14px;">The panel itself follows your system light or dark appearance.</p>
+        </section>
+      </main>
+    </div>
 
     <div class="savebar">
-      <span class="savebar-hint">Keys remain device-local; preferences can sync.</span>
-      <span id="saveNote">Saved ✓</span>
+      <span class="savebar-hint" id="saveHint">Keys remain device-local; preferences can sync.</span>
+      <span id="saveNote" role="status" aria-live="polite">Saved ✓</span>
       <button class="btn btn-primary" id="saveBtn" type="button">Save settings</button>
     </div>
 
     <p class="note">
       Tip: select text on any page and tap the bubble — it translates automatically.<br />
+      Drag the bubble to move it · right-click to hide it · <kbd>Esc</kbd> closes the panel · <kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd> runs the current action.<br />
       Developed by <strong>Manjay Dongol</strong> (Nepal) · <a href="https://github.com/manjayofficial01-ui/ai-writer-assistant-chrome-extension" target="_blank" rel="noopener">GitHub</a> · MIT License
-    </p>
-      Drag to move · right-click to hide · <code>Esc</code> closes the panel · <code>Ctrl/⌘ + Enter</code> runs the current action.
     </p>
   </div>
 

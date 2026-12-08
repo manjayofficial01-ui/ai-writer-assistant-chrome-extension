@@ -63,6 +63,7 @@ function renderSwatches() {
       selectedTheme = b.dataset.theme;
       renderSwatches();
       renderSizePreview();
+      markDirty();
     }));
 }
 
@@ -86,9 +87,42 @@ function currentProvider() {
 }
 
 function setProvider(prov) {
-  document.querySelectorAll('.prov-tab').forEach((t) => t.classList.toggle('on', t.dataset.prov === prov));
+  document.querySelectorAll('.prov-tab').forEach((t) => {
+    const on = t.dataset.prov === prov;
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-pressed', String(on));
+  });
   $('geminiSection').style.display = prov === 'gemini' ? '' : 'none';
   $('openaiSection').style.display = prov === 'openai' ? '' : 'none';
+}
+
+// Section navigation: one settings group visible at a time.
+function setSection(id) {
+  document.querySelectorAll('.nav-item').forEach((b) => {
+    const on = b.dataset.sec === id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  document.querySelectorAll('.panel[data-panel]').forEach((p) => {
+    p.hidden = p.dataset.panel !== id;
+  });
+  try { localStorage.setItem('aiwaOptionsSection', id); } catch (_) { /* storage may be unavailable */ }
+}
+
+function markDirty() {
+  const hint = $('saveHint');
+  if (!hint || hint.dataset.dirty === 'true') return;
+  hint.dataset.dirty = 'true';
+  hint.classList.add('is-dirty');
+  hint.textContent = 'You have unsaved changes.';
+}
+
+function markClean() {
+  const hint = $('saveHint');
+  if (!hint) return;
+  hint.dataset.dirty = 'false';
+  hint.classList.remove('is-dirty');
+  hint.textContent = 'Keys remain device-local; preferences can sync.';
 }
 
 async function migrateSecrets() {
@@ -162,6 +196,7 @@ async function save() {
   });
   await chrome.storage.local.set({apiKey: $('apiKey').value.trim(), openaiApiKey: $('openaiApiKey').value.trim()});
   await chrome.storage.sync.remove(['apiKey','openaiApiKey']);
+  markClean();
   const note = $('saveNote');
   note.classList.add('show');
   setTimeout(() => note.classList.remove('show'), 1600);
@@ -252,15 +287,36 @@ async function resetPos() {
 document.addEventListener('DOMContentLoaded', () => {
   load().catch((e) => { $('geminiStatus').className = 'status err'; $('geminiStatus').textContent = 'Settings could not load: ' + e.message; });
 
+  const navItems = [...document.querySelectorAll('.nav-item')];
+  let saved = 'provider';
+  try { saved = localStorage.getItem('aiwaOptionsSection') || 'provider'; } catch (_) { /* ignore */ }
+  setSection(navItems.some((n) => n.dataset.sec === saved) ? saved : 'provider');
+  navItems.forEach((btn, idx) => {
+    btn.addEventListener('click', () => setSection(btn.dataset.sec));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const dir = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1;
+        const next = (idx + dir + navItems.length) % navItems.length;
+        navItems[next].focus();
+        setSection(navItems[next].dataset.sec);
+      }
+    });
+  });
+
+  document.addEventListener('input', markDirty, true);
+  document.addEventListener('change', markDirty, true);
+
   document.querySelectorAll('.prov-tab').forEach((t) =>
     t.addEventListener('click', () => {
       setProvider(t.dataset.prov);
+      markDirty();
       if (t.dataset.prov === 'gemini' && $('model').options.length <= 1) fetchGeminiModels(true);
       if (t.dataset.prov === 'openai' && $('openaiModel').options.length <= 1) fetchOpenaiModels(true);
     }));
 
   document.querySelectorAll('.preset').forEach((b) =>
-    b.addEventListener('click', () => { $('openaiBaseUrl').value = b.dataset.url; }));
+    b.addEventListener('click', () => { $('openaiBaseUrl').value = b.dataset.url; markDirty(); }));
 
   document.querySelectorAll('.eye').forEach((btn) =>
     btn.addEventListener('click', () => {

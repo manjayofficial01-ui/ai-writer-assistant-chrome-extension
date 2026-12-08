@@ -6,3 +6,5 @@ config.local.js
 *.pem
 __pycache__/
 .pytest_cache/
+.tmp-css.txt
+.workbuddy-ai/

@@ -1,3 +1,11 @@
+# Changelog — 2.2.1
+
+## Fixed
+
+- Removed the empty `externally_connectable` declaration from the manifest. Chrome reported that it specified neither `matches` nor `ids`; no web page needs to message this extension, so omitting the key is the correct fix.
+
+---
+
 # Changelog — 2.2.0
 
 ## Delivered
