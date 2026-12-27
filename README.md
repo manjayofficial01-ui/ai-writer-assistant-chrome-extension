@@ -67,4 +67,4 @@ See `COMPETITIVE_RESEARCH.md` for the five-product feature review, `CHANGELOG.md
 - **Author / Developer:** Manjay Dongol
 - **Country:** Nepal
 - **Website:** https://github.com/manjayofficial01-ui/ai-writer-assistant-chrome-extension
-- **License:** [MIT License](LICENSE)
+- **License:** [MITNC-1.0 License](LICENSE)
